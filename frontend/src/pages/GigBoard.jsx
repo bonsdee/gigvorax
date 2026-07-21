@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Search as SearchIcon, Flame } from 'lucide-react'
-import { gigPostings as seedPostings, categories } from '../api/mockData'
+import { categories } from '../api/mockData'
+import { getGigPostings, getAppliedGigIds, createGigPosting, applyToGig } from '../api/queries'
+import { USE_SUPABASE } from '../api/supabaseClient'
+import { useAuth } from '../context/AuthContext'
 import { daysUntil } from '../utils/date'
 import GigCard from '../components/GigCard'
 import PostGigModal from '../components/PostGigModal'
@@ -10,14 +13,18 @@ import '../css/GigBoard.css'
 const POSTINGS_KEY = 'gigvorax_gig_postings'
 const APPLIED_KEY = 'gigvorax_applied_gigs'
 
-function loadPostings() {
+// Only used in mock mode — once a real Supabase project is connected,
+// postings and applications are read/written straight to the gig_postings /
+// gig_applications tables instead, so there's nothing to seed or persist
+// locally.
+function loadPostings(seed) {
   try {
     const saved = localStorage.getItem(POSTINGS_KEY)
     if (saved) return JSON.parse(saved)
   } catch {
     // fall through to seed data
   }
-  return seedPostings
+  return seed
 }
 
 function loadApplied() {
@@ -30,11 +37,11 @@ function loadApplied() {
   return []
 }
 
-const locations = [...new Set(seedPostings.map((g) => g.location))].sort()
-
 export default function GigBoard() {
-  const [postings, setPostings] = useState(loadPostings)
-  const [appliedIds, setAppliedIds] = useState(loadApplied)
+  const { user } = useAuth()
+  const [postings, setPostings] = useState([])
+  const [appliedIds, setAppliedIds] = useState([])
+  const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [location, setLocation] = useState('')
@@ -44,12 +51,40 @@ export default function GigBoard() {
   const [applyTarget, setApplyTarget] = useState(null)
 
   useEffect(() => {
-    localStorage.setItem(POSTINGS_KEY, JSON.stringify(postings))
-  }, [postings])
+    let cancelled = false
+    async function load() {
+      if (USE_SUPABASE) {
+        const [gigs, applied] = await Promise.all([getGigPostings(user?.id), getAppliedGigIds(user)])
+        if (cancelled) return
+        setPostings(gigs)
+        setAppliedIds(applied)
+      } else {
+        const seed = await getGigPostings()
+        if (cancelled) return
+        setPostings(loadPostings(seed))
+        setAppliedIds(loadApplied())
+      }
+      if (!cancelled) setLoading(false)
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+    // Only re-run if who's signed in changes (affects "mine" flags + applied ids).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id])
+
+  // Mock-mode-only persistence — a real Supabase project is the source of
+  // truth once connected, so writing a local snapshot would just be dead data.
+  useEffect(() => {
+    if (!USE_SUPABASE && !loading) localStorage.setItem(POSTINGS_KEY, JSON.stringify(postings))
+  }, [postings, loading])
 
   useEffect(() => {
-    localStorage.setItem(APPLIED_KEY, JSON.stringify(appliedIds))
-  }, [appliedIds])
+    if (!USE_SUPABASE && !loading) localStorage.setItem(APPLIED_KEY, JSON.stringify(appliedIds))
+  }, [appliedIds, loading])
+
+  const locations = useMemo(() => [...new Set(postings.map((g) => g.location))].sort(), [postings])
 
   const visible = useMemo(() => {
     let list = postings.filter((g) => daysUntil(g.date) >= 0) // hide past postings
@@ -72,19 +107,25 @@ export default function GigBoard() {
 
   const todayCount = useMemo(() => postings.filter((g) => daysUntil(g.date) === 0).length, [postings])
 
-  const handleCreate = (form) => {
-    const posting = {
-      ...form,
-      id: `g-local-${Date.now()}`,
-      applicantCount: 0,
-      postedAt: new Date().toISOString(),
-      mine: true,
+  const handleCreate = async (form) => {
+    if (USE_SUPABASE) {
+      const created = await createGigPosting(form, user)
+      setPostings((prev) => [created, ...prev])
+    } else {
+      const posting = {
+        ...form,
+        id: `g-local-${Date.now()}`,
+        applicantCount: 0,
+        postedAt: new Date().toISOString(),
+        mine: true,
+      }
+      setPostings((prev) => [posting, ...prev])
     }
-    setPostings((prev) => [posting, ...prev])
     setShowPostModal(false)
   }
 
-  const handleApply = (gigId) => {
+  const handleApply = async (gigId) => {
+    if (USE_SUPABASE) await applyToGig(gigId, user)
     setPostings((prev) => prev.map((g) => (g.id === gigId ? { ...g, applicantCount: (g.applicantCount ?? 0) + 1 } : g)))
     setAppliedIds((prev) => (prev.includes(gigId) ? prev : [...prev, gigId]))
   }
@@ -158,16 +199,22 @@ export default function GigBoard() {
         </select>
       </div>
 
-      <p className="gig-board-count">{visible.length} open gig{visible.length !== 1 && 's'}</p>
-      <div className="gig-board-list">
-        {visible.map((g) => (
-          <GigCard key={g.id} gig={g} applied={appliedIds.includes(g.id)} onApply={setApplyTarget} />
-        ))}
-      </div>
-      {visible.length === 0 && (
-        <div className="gig-board-empty">
-          No open gigs match your filters. Try widening your search, or be the first to post one.
-        </div>
+      {loading ? (
+        <p className="gig-board-empty">Loading gigs…</p>
+      ) : (
+        <>
+          <p className="gig-board-count">{visible.length} open gig{visible.length !== 1 && 's'}</p>
+          <div className="gig-board-list">
+            {visible.map((g) => (
+              <GigCard key={g.id} gig={g} applied={appliedIds.includes(g.id)} onApply={setApplyTarget} />
+            ))}
+          </div>
+          {visible.length === 0 && (
+            <div className="gig-board-empty">
+              No open gigs match your filters. Try widening your search, or be the first to post one.
+            </div>
+          )}
+        </>
       )}
 
       {showPostModal && <PostGigModal onClose={() => setShowPostModal(false)} onSubmit={handleCreate} />}

@@ -112,3 +112,7 @@
 .messages-empty-state {
   @apply grid flex-1 place-items-center text-ink-500;
 }
+
+.messages-loading {
+  @apply mt-6 rounded-2xl border border-dashed border-ink-700 p-10 text-center text-ink-400;
+}

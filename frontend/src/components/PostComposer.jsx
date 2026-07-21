@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Film, X, Loader2, AtSign } from 'lucide-react'
 import { useTimeline } from '../context/TimelineContext'
-import { performers } from '../api/mockData'
+import { getPerformers } from '../api/queries'
 import { getVideoDuration, MAX_VIDEO_SECONDS, MAX_IMAGE_MB, MAX_VIDEO_MB } from '../utils/media'
 import '../css/PostComposer.css'
 
@@ -13,6 +13,17 @@ export default function PostComposer({ performerId }) {
   const [taggedIds, setTaggedIds] = useState([])
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState('')
+  const [performers, setPerformers] = useState([])
+
+  useEffect(() => {
+    let cancelled = false
+    getPerformers().then((data) => {
+      if (!cancelled) setPerformers(data)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const taggable = performers.filter((p) => p.id !== performerId && !taggedIds.includes(p.id))
 

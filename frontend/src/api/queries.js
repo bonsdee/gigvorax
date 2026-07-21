@@ -1,0 +1,383 @@
+// Central data-access layer. Every page/component should go through here
+// instead of importing src/api/mockData.js directly.
+//
+// Each function below returns the exact same shape (camelCase, same field
+// names) whether it's backed by a live Supabase project or by the bundled
+// mock data — callers never need to branch on USE_SUPABASE themselves. When
+// no Supabase project is connected yet (see src/api/supabaseClient.js), every
+// function resolves with the equivalent mock data wrapped in a Promise, so
+// the app is fully clickable out of the box and every call site can just
+// `await` these regardless of mode.
+import { supabase, USE_SUPABASE } from './supabaseClient'
+import * as mock from './mockData'
+
+// ---------------------------------------------------------------------------
+// Mappers: DB row (snake_case) -> app shape (camelCase matching mockData.js)
+// ---------------------------------------------------------------------------
+function mapPerformer(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    location: row.location,
+    lat: row.lat,
+    lng: row.lng,
+    priceFrom: row.price_from,
+    rating: Number(row.rating),
+    reviewCount: row.review_count,
+    views: row.views,
+    avatar: row.avatar,
+    cover: row.cover,
+    tags: row.tags ?? [],
+    bio: row.bio,
+    verified: row.verified,
+    trending: row.trending,
+  }
+}
+
+function mapReview(row) {
+  return {
+    id: row.id,
+    performerId: row.performer_id,
+    clientName: row.client_name,
+    rating: row.rating,
+    text: row.text,
+    date: row.date,
+  }
+}
+
+function mapGigPosting(row, currentUserId) {
+  return {
+    id: row.id,
+    hostName: row.host_name,
+    hostAvatar: row.host_avatar,
+    title: row.title,
+    eventType: row.event_type,
+    category: row.category,
+    date: row.date,
+    time: row.time,
+    location: row.location,
+    budgetFrom: row.budget_from,
+    budgetTo: row.budget_to,
+    description: row.description,
+    postedAt: row.posted_at,
+    applicantCount: row.applicant_count,
+    mine: currentUserId ? row.poster_id === currentUserId : false,
+  }
+}
+
+function mapBooking(row) {
+  return {
+    id: row.id,
+    performerId: row.performer_id,
+    performerName: row.performer_name,
+    clientName: row.client_name,
+    eventType: row.event_type,
+    date: row.date,
+    time: row.time,
+    venue: row.venue,
+    status: row.status,
+    amount: row.amount,
+  }
+}
+
+function mapPost(row) {
+  return {
+    id: row.id,
+    type: row.type,
+    url: row.url,
+    durationSec: row.duration_sec,
+    caption: row.caption,
+    taggedIds: row.tagged_ids ?? [],
+    likes: row.likes,
+    postedAt: row.posted_at,
+  }
+}
+
+function mapThread(threadRow, messageRows) {
+  const history = messageRows.map((m) => ({ from: m.from_label, text: m.body, at: m.sent_at }))
+  const last = history[history.length - 1]
+  return {
+    threadId: threadRow.id,
+    withName: threadRow.with_name,
+    withAvatar: threadRow.with_avatar,
+    lastMessage: last?.text ?? '',
+    lastAt: last?.at ?? threadRow.created_at,
+    unread: 0, // read-tracking isn't modeled yet — see supabase/README.md
+    history,
+  }
+}
+
+function assertNoError(error) {
+  if (error) throw error
+}
+
+// ---------------------------------------------------------------------------
+// Categories — a fixed taxonomy, not user data, so it stays a plain constant
+// (mirrors mockData.js) instead of a table.
+// ---------------------------------------------------------------------------
+export const categories = mock.categories
+
+// ---------------------------------------------------------------------------
+// Performers
+// ---------------------------------------------------------------------------
+export async function getPerformers() {
+  if (!USE_SUPABASE) return mock.performers
+  const { data, error } = await supabase.from('performers').select('*').order('rating', { ascending: false })
+  assertNoError(error)
+  return data.map(mapPerformer)
+}
+
+export async function getPerformerById(id) {
+  if (!USE_SUPABASE) return mock.performers.find((p) => p.id === id) ?? null
+  const { data, error } = await supabase.from('performers').select('*').eq('id', id).maybeSingle()
+  assertNoError(error)
+  return data ? mapPerformer(data) : null
+}
+
+export async function getReviewsForPerformer(performerId) {
+  if (!USE_SUPABASE) return mock.reviews.filter((r) => r.performerId === performerId)
+  const { data, error } = await supabase
+    .from('reviews')
+    .select('*')
+    .eq('performer_id', performerId)
+    .order('date', { ascending: false })
+  assertNoError(error)
+  return data.map(mapReview)
+}
+
+export async function getLeaderboard() {
+  const performers = await getPerformers()
+  return {
+    topRated: [...performers].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount).slice(0, 5),
+    trending: [...performers].filter((p) => p.trending).sort((a, b) => b.views - a.views),
+  }
+}
+
+// The signed-in user's OWN performer listing, if they've created one (via
+// createPerformerProfile below) — distinct from getPerformerById, which looks
+// up any performer by row id. Returns null if this user hasn't set one up
+// yet; Dashboard.jsx uses that to show an onboarding form instead.
+export async function getMyPerformerProfile(userId) {
+  if (!USE_SUPABASE || !userId) return null
+  const { data, error } = await supabase.from('performers').select('*').eq('profile_id', userId).maybeSingle()
+  assertNoError(error)
+  return data ? mapPerformer(data) : null
+}
+
+// form: { name, category, location, priceFrom, bio, tags (array), avatar, cover }
+// Creates the signed-in user's own performer listing so they actually show up
+// in Search/Gig Board/Leaderboard as themselves, instead of only ever seeing
+// the demo "Nova Ray" stand-in on their Dashboard.
+export async function createPerformerProfile(form, user) {
+  if (!USE_SUPABASE || !user) return null
+  const { data, error } = await supabase
+    .from('performers')
+    .insert({
+      id: `p-${crypto.randomUUID()}`,
+      profile_id: user.id,
+      name: form.name,
+      category: form.category,
+      location: form.location,
+      price_from: form.priceFrom,
+      bio: form.bio,
+      tags: form.tags,
+      avatar: form.avatar,
+      cover: form.cover,
+    })
+    .select()
+    .single()
+  assertNoError(error)
+  return mapPerformer(data)
+}
+
+// ---------------------------------------------------------------------------
+// Gig Board
+// ---------------------------------------------------------------------------
+export async function getGigPostings(currentUserId) {
+  if (!USE_SUPABASE) return mock.gigPostings
+  const { data, error } = await supabase.from('gig_postings').select('*').order('posted_at', { ascending: false })
+  assertNoError(error)
+  return data.map((row) => mapGigPosting(row, currentUserId))
+}
+
+// form: { title, eventType, category, date, time, location, budgetFrom, budgetTo, description, hostName, hostAvatar }
+export async function createGigPosting(form, user) {
+  if (!USE_SUPABASE) {
+    // Caller (GigBoard.jsx) builds the full local-only posting object itself
+    // in mock mode, same as before this integration — nothing to do here.
+    return null
+  }
+  const { data, error } = await supabase
+    .from('gig_postings')
+    .insert({
+      id: `g-${crypto.randomUUID()}`,
+      poster_id: user?.id ?? null,
+      host_name: form.hostName,
+      host_avatar: form.hostAvatar,
+      title: form.title,
+      event_type: form.eventType,
+      category: form.category,
+      date: form.date,
+      time: form.time,
+      location: form.location,
+      budget_from: form.budgetFrom,
+      budget_to: form.budgetTo,
+      description: form.description,
+    })
+    .select()
+    .single()
+  assertNoError(error)
+  return mapGigPosting(data, user?.id)
+}
+
+// Records the application and bumps applicant_count. Requires a signed-in
+// user when Supabase is connected (RLS requires auth.uid() = applicant_id) —
+// ApplyGigModal already shows a "you'll need to log in" notice for logged-out
+// visitors in that case.
+export async function applyToGig(gigId, user) {
+  if (!USE_SUPABASE || !user) return
+  const { error: applyError } = await supabase
+    .from('gig_applications')
+    .insert({ gig_id: gigId, applicant_id: user.id })
+  // Ignore duplicate-application conflicts (unique constraint) — treat as
+  // already applied rather than surfacing an error to the UI.
+  if (applyError && applyError.code !== '23505') throw applyError
+  const { error: bumpError } = await supabase.rpc('increment_gig_applicant_count', { gig_id_input: gigId })
+  if (bumpError) {
+    // Fallback if the helper function below hasn't been created — best
+    // effort read-then-write instead of failing the application outright.
+    const { data: gig } = await supabase.from('gig_postings').select('applicant_count').eq('id', gigId).single()
+    if (gig) {
+      await supabase
+        .from('gig_postings')
+        .update({ applicant_count: (gig.applicant_count ?? 0) + 1 })
+        .eq('id', gigId)
+    }
+  }
+}
+
+export async function getAppliedGigIds(user) {
+  if (!USE_SUPABASE || !user) return []
+  const { data, error } = await supabase.from('gig_applications').select('gig_id').eq('applicant_id', user.id)
+  assertNoError(error)
+  return data.map((row) => row.gig_id)
+}
+
+// ---------------------------------------------------------------------------
+// Bookings
+// ---------------------------------------------------------------------------
+export async function getBookings() {
+  if (!USE_SUPABASE) return mock.bookings
+  // RLS already scopes this to the signed-in user's own bookings (as a
+  // client or as the performer) plus unclaimed demo rows — see
+  // supabase/schema.sql.
+  const { data, error } = await supabase.from('bookings').select('*').order('date', { ascending: false })
+  assertNoError(error)
+  return data.map(mapBooking)
+}
+
+// form: { eventType, date, time, venue, notes }. `notes` isn't stored yet —
+// there's no column for it (mockData's bookings never had one either); it's
+// accepted here so BookingModal.jsx doesn't need to special-case Supabase vs
+// mock mode when building its submit payload.
+export async function createBooking(form, performer, user) {
+  if (!USE_SUPABASE) return null
+  const { error } = await supabase.from('bookings').insert({
+    id: `b-${crypto.randomUUID()}`,
+    performer_id: performer.id,
+    performer_name: performer.name,
+    client_id: user?.id ?? null,
+    client_name: user?.name ?? 'Guest',
+    event_type: form.eventType,
+    date: form.date,
+    time: form.time,
+    venue: form.venue,
+    status: 'pending',
+    amount: 0,
+  })
+  assertNoError(error)
+}
+
+// Backs the Accept/Decline buttons on the Dashboard's performer view. RLS
+// only allows this when the signed-in user owns the performer listing the
+// booking was made against (see the "performers can update their own
+// bookings" policy in supabase/schema.sql).
+export async function updateBookingStatus(bookingId, status) {
+  if (!USE_SUPABASE) return
+  const { error } = await supabase.from('bookings').update({ status }).eq('id', bookingId)
+  assertNoError(error)
+}
+
+// ---------------------------------------------------------------------------
+// Timeline posts
+// ---------------------------------------------------------------------------
+export async function getTimelinePosts(performerId) {
+  if (!USE_SUPABASE) {
+    const performer = mock.performers.find((p) => p.id === performerId)
+    return performer?.posts ?? []
+  }
+  const { data, error } = await supabase
+    .from('performer_posts')
+    .select('*')
+    .eq('performer_id', performerId)
+    .order('posted_at', { ascending: false })
+  assertNoError(error)
+  return data.map(mapPost)
+}
+
+// post: { id, type, url, durationSec, caption, taggedIds, likes, postedAt }
+// Media (post.url) stays a local object URL either way — see the Storage
+// note in supabase/README.md — only the metadata is persisted here.
+export async function addTimelinePost(performerId, post) {
+  if (!USE_SUPABASE) return post
+  const { data, error } = await supabase
+    .from('performer_posts')
+    .insert({
+      id: post.id,
+      performer_id: performerId,
+      type: post.type,
+      url: post.url,
+      duration_sec: post.durationSec,
+      caption: post.caption,
+      tagged_ids: post.taggedIds,
+      likes: post.likes,
+      posted_at: post.postedAt,
+    })
+    .select()
+    .single()
+  assertNoError(error)
+  return mapPost(data)
+}
+
+export async function removeTimelinePost(postId) {
+  if (!USE_SUPABASE) return
+  const { error } = await supabase.from('performer_posts').delete().eq('id', postId)
+  assertNoError(error)
+}
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+export async function getMessageThreads() {
+  if (!USE_SUPABASE) return mock.messages
+  const { data: threads, error: threadsError } = await supabase
+    .from('message_threads')
+    .select('*')
+    .order('created_at', { ascending: false })
+  assertNoError(threadsError)
+  const { data: allMessages, error: messagesError } = await supabase
+    .from('thread_messages')
+    .select('*')
+    .order('sent_at', { ascending: true })
+  assertNoError(messagesError)
+  return threads.map((t) => mapThread(t, allMessages.filter((m) => m.thread_id === t.id)))
+}
+
+export async function sendMessage(threadId, body, user) {
+  if (!USE_SUPABASE) return
+  const { error } = await supabase
+    .from('thread_messages')
+    .insert({ thread_id: threadId, sender_id: user?.id ?? null, from_label: 'me', body })
+  assertNoError(error)
+}

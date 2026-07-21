@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Search as SearchIcon, SlidersHorizontal, LocateFixed, Loader2 } from 'lucide-react'
 import PerformerCard from '../components/PerformerCard'
-import { performers, categories } from '../api/mockData'
+import { categories } from '../api/mockData'
+import { getPerformers } from '../api/queries'
 import { haversineDistanceKm } from '../utils/geo'
 import '../css/Search.css'
-
-const locations = [...new Set(performers.map((p) => p.location))].sort()
 
 export default function Search() {
   const [params, setParams] = useSearchParams()
@@ -16,9 +15,29 @@ export default function Search() {
   const [maxPrice, setMaxPrice] = useState(50000)
   const [sort, setSort] = useState('rating')
 
+  const [performers, setPerformers] = useState([])
+  const [loading, setLoading] = useState(true)
+
   const [coords, setCoords] = useState(null) // { lat, lng } once "Near me" succeeds
   const [locating, setLocating] = useState(false)
   const [locateError, setLocateError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    getPerformers().then((data) => {
+      if (cancelled) return
+      setPerformers(data)
+      setLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const locations = useMemo(
+    () => [...new Set(performers.map((p) => p.location))].sort(),
+    [performers]
+  )
 
   const findNearMe = () => {
     if (!navigator.geolocation) {
@@ -147,14 +166,20 @@ export default function Search() {
         />
       </div>
 
-      <p className="search-results-count">{results.length} performer{results.length !== 1 && 's'} found</p>
-      <div className="search-results-grid">
-        {results.map((p) => <PerformerCard key={p.id} performer={p} />)}
-      </div>
-      {results.length === 0 && (
-        <div className="search-empty-state">
-          No performers match your filters. Try widening your search.
-        </div>
+      {loading ? (
+        <div className="search-loading">Loading performers…</div>
+      ) : (
+        <>
+          <p className="search-results-count">{results.length} performer{results.length !== 1 && 's'} found</p>
+          <div className="search-results-grid">
+            {results.map((p) => <PerformerCard key={p.id} performer={p} />)}
+          </div>
+          {results.length === 0 && (
+            <div className="search-empty-state">
+              No performers match your filters. Try widening your search.
+            </div>
+          )}
+        </>
       )}
     </div>
   )

@@ -1,0 +1,51 @@
+/* Styles for src/components/PerformerOnboardingForm.jsx. See Navbar.css for
+   the established convention this file follows. */
+@reference "./general.css";
+
+.performer-onboarding-card {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900 p-6;
+}
+
+.performer-onboarding-title {
+  @apply text-lg font-semibold text-ink-100;
+}
+
+.performer-onboarding-subtitle {
+  @apply mt-1 text-sm text-ink-400;
+}
+
+.performer-onboarding-error {
+  @apply mt-4 text-sm text-accent-400;
+}
+
+.performer-onboarding-form {
+  @apply mt-4 space-y-3;
+}
+
+.performer-onboarding-label {
+  @apply mb-1 block text-xs text-ink-300;
+}
+
+/* Shared by the name, location, bio, and tags fields — identical utility
+   string in the original markup (they all use a placeholder). */
+.performer-onboarding-input {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-800 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none;
+}
+
+.performer-onboarding-grid-row {
+  @apply grid grid-cols-2 gap-3;
+}
+
+/* Shared by the category select and starting-price field — identical
+   utility string (no placeholder styling needed). */
+.performer-onboarding-input-plain {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-800 px-3 py-2 text-sm text-ink-100 focus:border-brand-500 focus:outline-none;
+}
+
+.performer-onboarding-image-note {
+  @apply text-xs text-ink-500;
+}
+
+.performer-onboarding-submit-btn {
+  @apply w-full rounded-lg bg-gradient-brand py-2.5 text-sm font-semibold text-white disabled:opacity-60;
+}

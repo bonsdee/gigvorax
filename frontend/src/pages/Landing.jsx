@@ -1,11 +1,42 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Search, ShieldCheck, CalendarCheck, MessageSquare, Star, TrendingUp, Flame, MapPin, ArrowRight } from 'lucide-react'
 import PerformerCard from '../components/PerformerCard'
-import { performers, categories, leaderboard, gigPostings } from '../api/mockData'
+import { categories } from '../api/mockData'
+import { getPerformers, getGigPostings, getLeaderboard } from '../api/queries'
 import { daysUntil, formatEventDate } from '../utils/date'
 import '../css/Landing.css'
 
 export default function Landing() {
+  const [performers, setPerformers] = useState([])
+  const [gigPostings, setGigPostings] = useState([])
+  const [leaderboard, setLeaderboard] = useState({ topRated: [], trending: [] })
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([getPerformers(), getGigPostings(), getLeaderboard()]).then(
+      ([performersData, gigPostingsData, leaderboardData]) => {
+        if (cancelled) return
+        setPerformers(performersData)
+        setGigPostings(gigPostingsData)
+        setLeaderboard(leaderboardData)
+        setLoading(false)
+      }
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (loading) {
+    return (
+      <div>
+        <p className="landing-loading">Loading…</p>
+      </div>
+    )
+  }
+
   const featured = performers.slice(0, 3)
   const openGigs = [...gigPostings]
     .filter((g) => daysUntil(g.date) >= 0)

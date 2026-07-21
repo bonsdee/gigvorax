@@ -1,25 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { performers } from '../api/mockData'
+import { getTimelinePosts, addTimelinePost, removeTimelinePost } from '../api/queries'
 
 const TimelineContext = createContext(null)
 
 const LIKED_KEY = 'gigvorax_liked_posts'
 
-// Uploaded photos/clips live in memory for the session (object URLs die on
-// reload anyway, and videos are too large to safely stash in localStorage
-// like the rest of the app's demo state). Which posts *you* have liked is
-// small and safe to persist though, so that survives a reload even though
-// the posts themselves reseed from mockData. Wiring this to a real backend
-// (a Post/Like table behind a Spring Boot endpoint) is the natural next
-// step once the app goes live.
-function seedPosts() {
-  const map = {}
-  performers.forEach((p) => {
-    map[p.id] = p.posts ?? []
-  })
-  return map
-}
-
+// Uploaded photos/clips still live in memory for the session either way
+// (object URLs die on reload, and real persistence needs Supabase Storage —
+// see supabase/README.md) — only the post metadata (caption, tags, likes)
+// round-trips through src/api/queries.js now. Which posts *you've* liked is
+// small, purely-local, and doesn't need a real backend, so it stays in
+// localStorage exactly as before.
 function loadLikedIds() {
   try {
     const saved = localStorage.getItem(LIKED_KEY)
@@ -31,16 +22,32 @@ function loadLikedIds() {
 }
 
 export function TimelineProvider({ children }) {
-  const [postsByPerformer, setPostsByPerformer] = useState(seedPosts)
+  // Keyed by performerId. undefined = never requested, null = loading,
+  // array = loaded.
+  const [postsByPerformer, setPostsByPerformer] = useState({})
   const [likedIds, setLikedIds] = useState(loadLikedIds)
 
   useEffect(() => {
     localStorage.setItem(LIKED_KEY, JSON.stringify(likedIds))
   }, [likedIds])
 
+  // Components that render a performer's timeline (Timeline.jsx) call this
+  // once on mount/id-change; it's a no-op if that performer's posts are
+  // already loaded or already loading.
+  const ensureLoaded = useCallback((performerId) => {
+    setPostsByPerformer((prev) => {
+      if (prev[performerId] !== undefined) return prev
+      getTimelinePosts(performerId).then((posts) => {
+        setPostsByPerformer((p) => ({ ...p, [performerId]: posts }))
+      })
+      return { ...prev, [performerId]: null }
+    })
+  }, [])
+
   const getPosts = useCallback(
     (performerId) => {
-      const posts = postsByPerformer[performerId] ?? []
+      const posts = postsByPerformer[performerId]
+      if (!posts) return [] // not loaded yet, or still loading
       return posts.map((post) => ({
         ...post,
         likedByMe: likedIds.includes(post.id),
@@ -50,29 +57,32 @@ export function TimelineProvider({ children }) {
     [postsByPerformer, likedIds]
   )
 
-  const addPost = useCallback((performerId, post) => {
+  const addPost = useCallback(async (performerId, post) => {
+    const saved = await addTimelinePost(performerId, post)
     setPostsByPerformer((prev) => ({
       ...prev,
-      [performerId]: [post, ...(prev[performerId] ?? [])],
+      [performerId]: [saved ?? post, ...(prev[performerId] ?? [])],
     }))
   }, [])
 
-  const removePost = useCallback((performerId, postId) => {
-    setPostsByPerformer((prev) => {
-      const current = prev[performerId] ?? []
+  const removePost = useCallback(
+    async (performerId, postId) => {
+      const current = postsByPerformer[performerId] ?? []
       const target = current.find((p) => p.id === postId)
       if (target?.url?.startsWith('blob:')) URL.revokeObjectURL(target.url)
-      return { ...prev, [performerId]: current.filter((p) => p.id !== postId) }
-    })
-    setLikedIds((prev) => prev.filter((id) => id !== postId))
-  }, [])
+      await removeTimelinePost(postId)
+      setPostsByPerformer((prev) => ({ ...prev, [performerId]: current.filter((p) => p.id !== postId) }))
+      setLikedIds((prev) => prev.filter((id) => id !== postId))
+    },
+    [postsByPerformer]
+  )
 
   const toggleLike = useCallback((postId) => {
     setLikedIds((prev) => (prev.includes(postId) ? prev.filter((id) => id !== postId) : [...prev, postId]))
   }, [])
 
   return (
-    <TimelineContext.Provider value={{ getPosts, addPost, removePost, toggleLike }}>
+    <TimelineContext.Provider value={{ getPosts, ensureLoaded, addPost, removePost, toggleLike }}>
       {children}
     </TimelineContext.Provider>
   )

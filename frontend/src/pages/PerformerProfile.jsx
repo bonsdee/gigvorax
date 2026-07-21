@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { MapPin, BadgeCheck, MessageCircle, Eye } from 'lucide-react'
-import { performers, reviews as allReviews } from '../api/mockData'
+import { getPerformerById, getReviewsForPerformer } from '../api/queries'
 import RatingStars from '../components/RatingStars'
 import BookingModal from '../components/BookingModal'
 import Timeline from '../components/Timeline'
@@ -9,9 +9,28 @@ import '../css/PerformerProfile.css'
 
 export default function PerformerProfile() {
   const { id } = useParams()
-  const performer = performers.find((p) => p.id === id)
-  const reviews = allReviews.filter((r) => r.performerId === id)
+  const [performer, setPerformer] = useState(null)
+  const [reviews, setReviews] = useState([])
+  const [loading, setLoading] = useState(true)
   const [showBooking, setShowBooking] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    Promise.all([getPerformerById(id), getReviewsForPerformer(id)]).then(([performerData, reviewsData]) => {
+      if (cancelled) return
+      setPerformer(performerData)
+      setReviews(reviewsData)
+      setLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [id])
+
+  if (loading) {
+    return <p className="performer-profile-loading">Loading performer…</p>
+  }
 
   if (!performer) {
     return (

@@ -76,3 +76,7 @@
 .leaderboard-views {
   @apply flex items-center justify-end gap-1 text-sm text-ink-300;
 }
+
+.leaderboard-loading {
+  @apply mt-12 rounded-2xl border border-dashed border-ink-700 p-10 text-center text-ink-400;
+}

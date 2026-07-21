@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { USE_LIVE_API, api } from '../api/client'
+import { createBooking } from '../api/queries'
+import { USE_SUPABASE } from '../api/supabaseClient'
 import '../css/BookingModal.css'
 
 export default function BookingModal({ performer, onClose }) {
@@ -14,10 +15,10 @@ export default function BookingModal({ performer, onClose }) {
     e.preventDefault()
     setSubmitting(true)
     try {
-      if (USE_LIVE_API) {
-        await api.post('/bookings', { performerId: performer.id, ...form })
+      if (USE_SUPABASE && user) {
+        await createBooking(form, performer, user)
       } else {
-        await new Promise((r) => setTimeout(r, 500)) // simulate request
+        await new Promise((r) => setTimeout(r, 500)) // simulate request — see the login notice below
       }
       setSubmitted(true)
     } finally {

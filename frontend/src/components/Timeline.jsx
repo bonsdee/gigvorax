@@ -1,12 +1,31 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Heart, Film, AtSign } from 'lucide-react'
 import { useTimeline } from '../context/TimelineContext'
-import { performers } from '../api/mockData'
+import { getPerformers } from '../api/queries'
 import { timeAgo } from '../utils/date'
 import '../css/Timeline.css'
 
 export default function Timeline({ performer }) {
-  const { getPosts, toggleLike } = useTimeline()
+  const { getPosts, ensureLoaded, toggleLike } = useTimeline()
+  const [performers, setPerformers] = useState([])
+
+  useEffect(() => {
+    ensureLoaded(performer.id)
+  }, [performer.id, ensureLoaded])
+
+  // Only needed to resolve tagged performers' names/links in the "Featuring"
+  // line below — a full performer list is small enough to fetch once here.
+  useEffect(() => {
+    let cancelled = false
+    getPerformers().then((data) => {
+      if (!cancelled) setPerformers(data)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const posts = getPosts(performer.id)
 
   if (posts.length === 0) return null

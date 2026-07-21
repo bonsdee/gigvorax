@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Supabase credentials — copy .env.example to .env and fill in your own project's values.
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

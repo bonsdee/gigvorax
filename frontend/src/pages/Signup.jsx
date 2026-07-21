@@ -12,16 +12,37 @@ export default function Signup() {
   const [role, setRole] = useState('client')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [error, setError] = useState('')
+  const [confirmationSent, setConfirmationSent] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
     try {
-      await signup({ ...form, role })
+      const { needsEmailConfirmation } = await signup({ ...form, role })
+      if (needsEmailConfirmation) {
+        // Supabase project has "Confirm email" on — the account exists but
+        // there's no session yet, so there's no dashboard to send them to.
+        setConfirmationSent(true)
+        return
+      }
       navigate('/dashboard')
     } catch {
       setError('Could not create your account. Please try again.')
     }
+  }
+
+  if (confirmationSent) {
+    return (
+      <AuthLayout title="Check your email" subtitle="One more step to activate your account.">
+        <p className="signup-confirmation-text">
+          We sent a confirmation link to <strong>{form.email}</strong>. Click it to activate your
+          account, then come back and log in.
+        </p>
+        <Link to="/login" className="signup-confirmation-login-link">
+          Back to login
+        </Link>
+      </AuthLayout>
+    )
   }
 
   return (

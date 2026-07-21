@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
-import { performers } from '../api/mockData'
+import { getPerformers } from '../api/queries'
 import '../css/CommandPalette.css'
 
 // Dispatched by the "Search" pill in Navbar so it can open this palette
@@ -21,6 +21,17 @@ export default function CommandPalette() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const [performers, setPerformers] = useState([])
+
+  useEffect(() => {
+    let cancelled = false
+    getPerformers().then((data) => {
+      if (!cancelled) setPerformers(data)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -89,7 +100,7 @@ export default function CommandPalette() {
         icon: Music4,
         run: () => navigate(`/performers/${p.id}`),
       })),
-    [navigate]
+    [performers, navigate]
   )
 
   const q = query.trim().toLowerCase()

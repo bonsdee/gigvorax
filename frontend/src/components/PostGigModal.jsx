@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { categories, currentUserMock } from '../api/mockData'
+import { currentUserMock } from '../api/mockData'
+import { categories } from '../api/queries'
 import '../css/PostGigModal.css'
 
 export default function PostGigModal({ onClose, onSubmit }) {
