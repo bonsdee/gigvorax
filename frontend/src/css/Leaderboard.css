@@ -1,0 +1,78 @@
+/* Styles for src/pages/Leaderboard.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.leaderboard-container {
+  @apply mx-auto max-w-4xl px-4 py-10 md:px-8;
+}
+
+.leaderboard-title {
+  @apply text-3xl font-semibold text-ink-100;
+}
+
+.leaderboard-subtitle {
+  @apply mt-1 text-ink-400;
+}
+
+.leaderboard-tabs {
+  @apply mt-6 flex gap-2;
+}
+
+.leaderboard-tab-btn {
+  @apply flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition;
+}
+
+.leaderboard-tab-btn-active {
+  @apply bg-gradient-brand text-white;
+}
+
+.leaderboard-tab-btn-inactive {
+  @apply border border-ink-700 text-ink-300 hover:border-ink-500;
+}
+
+.leaderboard-list {
+  @apply mt-6 divide-y divide-ink-800 rounded-2xl border border-ink-700/60 bg-ink-900;
+}
+
+.leaderboard-item {
+  @apply flex items-center gap-4 p-4 hover:bg-ink-800/60;
+}
+
+.leaderboard-rank {
+  @apply w-8 text-center text-lg font-bold;
+}
+
+.leaderboard-rank-top {
+  @apply text-gold-400;
+}
+
+.leaderboard-rank-normal {
+  @apply text-ink-500;
+}
+
+.leaderboard-avatar {
+  @apply h-12 w-12 rounded-full object-cover;
+}
+
+.leaderboard-info {
+  @apply flex-1;
+}
+
+.leaderboard-name {
+  @apply font-medium text-ink-100;
+}
+
+.leaderboard-meta {
+  @apply text-sm text-ink-400;
+}
+
+.leaderboard-stats {
+  @apply text-right;
+}
+
+.leaderboard-views {
+  @apply flex items-center justify-end gap-1 text-sm text-ink-300;
+}

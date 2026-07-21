@@ -1,0 +1,162 @@
+/* Styles for src/pages/PerformerProfile.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.performer-profile-not-found {
+  @apply mx-auto max-w-3xl px-4 py-20 text-center;
+}
+
+.performer-profile-not-found-text {
+  @apply text-ink-300;
+}
+
+.performer-profile-not-found-link {
+  @apply mt-4 inline-block text-brand-400 hover:text-brand-300;
+}
+
+.performer-profile-cover {
+  @apply relative h-56 w-full overflow-hidden md:h-72;
+}
+
+.performer-profile-cover-img {
+  @apply h-full w-full object-cover;
+}
+
+.performer-profile-cover-fade {
+  @apply absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent;
+}
+
+.performer-profile-container {
+  @apply mx-auto max-w-5xl px-4 md:px-8;
+}
+
+.performer-profile-header {
+  @apply -mt-14 flex flex-wrap items-end justify-between gap-4;
+}
+
+.performer-profile-identity {
+  @apply flex items-end gap-4;
+}
+
+.performer-profile-avatar {
+  @apply h-28 w-28 rounded-2xl border-4 border-ink-950 object-cover;
+}
+
+.performer-profile-name-row {
+  @apply flex items-center gap-2;
+}
+
+.performer-profile-name {
+  @apply text-2xl font-bold text-ink-100;
+}
+
+.performer-profile-verified-icon {
+  @apply text-brand-400;
+}
+
+.performer-profile-category {
+  @apply text-ink-300;
+}
+
+.performer-profile-location {
+  @apply mt-1 flex items-center gap-1 text-sm text-ink-400;
+}
+
+.performer-profile-actions {
+  @apply flex gap-3;
+}
+
+.performer-profile-message-link {
+  @apply flex items-center gap-2 rounded-lg border border-ink-700 px-4 py-2.5 text-sm font-medium text-ink-100 hover:bg-ink-800;
+}
+
+.performer-profile-book-btn {
+  @apply rounded-lg bg-gradient-brand px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/20 hover:opacity-90;
+}
+
+.performer-profile-stats {
+  @apply mt-6 flex flex-wrap items-center gap-4 text-sm text-ink-400;
+}
+
+.performer-profile-views {
+  @apply flex items-center gap-1;
+}
+
+.performer-profile-price {
+  @apply rounded-full bg-ink-800 px-3 py-1 text-ink-100;
+}
+
+.performer-profile-grid {
+  @apply mt-8 grid gap-8 md:grid-cols-3;
+}
+
+.performer-profile-main-col {
+  @apply md:col-span-2;
+}
+
+.performer-profile-section-heading {
+  @apply text-lg font-semibold text-ink-100;
+}
+
+.performer-profile-bio {
+  @apply mt-2 text-ink-300;
+}
+
+.performer-profile-tags {
+  @apply mt-4 flex flex-wrap gap-2;
+}
+
+.performer-profile-tag {
+  @apply rounded-full border border-ink-700 px-3 py-1 text-xs text-ink-300;
+}
+
+.performer-profile-reviews-heading {
+  @apply mt-10 text-lg font-semibold text-ink-100;
+}
+
+.performer-profile-reviews-list {
+  @apply mt-4 space-y-4;
+}
+
+.performer-profile-no-reviews {
+  @apply text-sm text-ink-400;
+}
+
+.performer-profile-review-card {
+  @apply rounded-xl border border-ink-800 bg-ink-900 p-4;
+}
+
+.performer-profile-review-header {
+  @apply flex items-center justify-between;
+}
+
+.performer-profile-review-client {
+  @apply font-medium text-ink-100;
+}
+
+.performer-profile-review-text {
+  @apply mt-2 text-sm text-ink-300;
+}
+
+.performer-profile-review-date {
+  @apply mt-2 text-xs text-ink-500;
+}
+
+.performer-profile-sidebar-card {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900 p-5;
+}
+
+.performer-profile-sidebar-heading {
+  @apply font-semibold text-ink-100;
+}
+
+.performer-profile-sidebar-text {
+  @apply mt-1 text-sm text-ink-400;
+}
+
+.performer-profile-sidebar-book-btn {
+  @apply mt-4 w-full rounded-lg bg-gradient-brand py-2.5 text-sm font-semibold text-white hover:opacity-90;
+}

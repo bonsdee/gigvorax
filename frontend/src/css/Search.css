@@ -1,0 +1,74 @@
+/* Styles for src/pages/Search.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.search-page {
+  @apply mx-auto max-w-7xl px-4 py-10 md:px-8;
+}
+
+.search-heading {
+  @apply text-3xl font-semibold text-ink-100;
+}
+
+.search-subheading {
+  @apply mt-1 text-ink-400;
+}
+
+.search-filters-bar {
+  @apply mt-6 flex flex-wrap gap-3;
+}
+
+.search-input-wrap {
+  @apply flex flex-1 min-w-[220px] items-center gap-2 rounded-xl border border-ink-700 bg-ink-900 px-3 py-2.5;
+}
+
+.search-input-icon {
+  @apply text-ink-400;
+}
+
+.search-input {
+  @apply w-full bg-transparent text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none;
+}
+
+.search-select {
+  @apply rounded-xl border border-ink-700 bg-ink-900 px-3 py-2.5 text-sm text-ink-100 focus:outline-none;
+}
+
+.search-near-me-btn {
+  @apply flex items-center gap-2 rounded-xl border border-brand-500/50 bg-brand-500/10 px-3 py-2.5 text-sm font-medium text-brand-400 transition hover:bg-brand-500/20 disabled:opacity-60;
+}
+
+.search-near-me-spinner {
+  @apply animate-spin;
+}
+
+.search-locate-error {
+  @apply mt-2 text-sm text-accent-400;
+}
+
+.search-locate-note {
+  @apply mt-2 text-sm text-ink-400;
+}
+
+.search-budget-row {
+  @apply mt-4 flex items-center gap-3 text-sm text-ink-400;
+}
+
+.search-budget-slider {
+  @apply max-w-xs flex-1 accent-brand-500;
+}
+
+.search-results-count {
+  @apply mt-6 text-sm text-ink-400;
+}
+
+.search-results-grid {
+  @apply mt-4 grid gap-6 sm:grid-cols-2 md:grid-cols-3;
+}
+
+.search-empty-state {
+  @apply mt-12 rounded-2xl border border-dashed border-ink-700 p-10 text-center text-ink-400;
+}

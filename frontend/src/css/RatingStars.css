@@ -1,0 +1,30 @@
+/* Styles for src/components/RatingStars.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.rating-stars {
+  @apply inline-flex items-center gap-1;
+}
+
+.rating-stars-icons {
+  @apply flex;
+}
+
+.rating-stars-star-filled {
+  @apply fill-gold-400 text-gold-400;
+}
+
+.rating-stars-star-empty {
+  @apply text-ink-600;
+}
+
+.rating-stars-value {
+  @apply text-sm font-medium text-ink-100;
+}
+
+.rating-stars-count {
+  @apply text-sm text-ink-400;
+}

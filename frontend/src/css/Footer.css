@@ -1,0 +1,56 @@
+/* Styles for src/components/Footer.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.footer {
+  @apply border-t border-ink-700/60 bg-ink-950;
+}
+
+.footer-inner {
+  @apply mx-auto max-w-7xl px-4 py-10 md:px-8;
+}
+
+.footer-grid {
+  @apply grid gap-8 md:grid-cols-4;
+}
+
+.footer-brand {
+  @apply flex items-center gap-2;
+}
+
+.footer-brand-icon {
+  @apply h-6 w-auto dark:invert;
+}
+
+.footer-brand-text {
+  @apply font-semibold;
+}
+
+.footer-tagline {
+  @apply mt-3 text-sm text-ink-400;
+}
+
+/* Shared by all three column headings ("For Clients", "For Performers",
+   "Company") — identical utility string in the original markup. */
+.footer-heading {
+  @apply text-sm font-semibold text-ink-100;
+}
+
+/* Shared by all three column lists — identical utility string in the
+   original markup. */
+.footer-list {
+  @apply mt-3 space-y-2 text-sm text-ink-400;
+}
+
+/* Shared by every footer link — identical utility string in the original
+   markup. */
+.footer-link {
+  @apply hover:text-ink-100;
+}
+
+.footer-bottom {
+  @apply mt-8 border-t border-ink-800 pt-6 text-xs text-ink-500;
+}

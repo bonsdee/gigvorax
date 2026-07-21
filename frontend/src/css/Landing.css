@@ -1,0 +1,234 @@
+/* Styles for src/pages/Landing.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+/* Hero */
+.landing-hero {
+  @apply relative overflow-hidden border-b border-ink-800;
+}
+
+.landing-hero-glow {
+  @apply absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_-10%,rgba(139,92,246,0.25),transparent_45%),radial-gradient(circle_at_90%_10%,rgba(236,72,153,0.18),transparent_40%)];
+}
+
+.landing-hero-inner {
+  @apply mx-auto max-w-7xl px-4 py-20 md:px-8 md:py-28;
+}
+
+.landing-hero-content {
+  @apply max-w-2xl;
+}
+
+.landing-hero-badge {
+  @apply inline-flex items-center gap-1 rounded-full border border-ink-700 bg-ink-900 px-3 py-1 text-xs font-medium text-brand-300;
+}
+
+.landing-hero-title {
+  @apply mt-5 text-4xl font-bold leading-tight tracking-tight text-ink-100 md:text-6xl;
+}
+
+.landing-hero-highlight {
+  @apply text-gradient-brand;
+}
+
+.landing-hero-description {
+  @apply mt-5 text-lg text-ink-300;
+}
+
+.landing-hero-search-form {
+  @apply mt-8 flex flex-col gap-3 rounded-2xl border border-ink-700 bg-ink-900 p-2 sm:flex-row;
+}
+
+.landing-hero-search-box {
+  @apply flex flex-1 items-center gap-2 px-3;
+}
+
+.landing-hero-search-icon {
+  @apply text-ink-400;
+}
+
+.landing-hero-search-input {
+  @apply w-full bg-transparent py-2.5 text-sm text-ink-100 placeholder:text-ink-400 focus:outline-none;
+}
+
+.landing-hero-search-btn {
+  @apply rounded-xl bg-gradient-brand px-6 py-2.5 text-center text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition hover:opacity-90;
+}
+
+.landing-hero-categories {
+  @apply mt-6 flex flex-wrap gap-2;
+}
+
+.landing-category-pill {
+  @apply rounded-full border border-ink-700 px-3 py-1.5 text-xs text-ink-300 hover:border-brand-500 hover:text-ink-100;
+}
+
+/* Shared section wrapper — How it works, Featured performers, and Gig Board
+   teaser sections all use this exact same utility string. */
+.landing-section {
+  @apply mx-auto max-w-7xl px-4 py-16 md:px-8;
+}
+
+/* Shared section heading — How it works, Featured performers, and Gig Board
+   teaser headings all use this exact same utility string. */
+.landing-section-title {
+  @apply text-2xl font-semibold text-ink-100;
+}
+
+/* Shared section header row — Featured performers and Gig Board teaser
+   headers both use this exact same utility string. */
+.landing-section-header {
+  @apply flex items-center justify-between;
+}
+
+/* How it works */
+.landing-how-it-works-grid {
+  @apply mt-8 grid gap-6 md:grid-cols-3;
+}
+
+.landing-how-it-works-card {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900 p-6;
+}
+
+.landing-how-it-works-icon {
+  @apply grid h-11 w-11 place-items-center rounded-xl bg-brand-500/10 text-brand-400;
+}
+
+.landing-how-it-works-title {
+  @apply mt-4 font-semibold text-ink-100;
+}
+
+.landing-how-it-works-text {
+  @apply mt-2 text-sm text-ink-400;
+}
+
+/* Featured performers */
+.landing-view-all-link {
+  @apply text-sm font-medium text-brand-400 hover:text-brand-300;
+}
+
+.landing-featured-grid {
+  @apply mt-6 grid gap-6 sm:grid-cols-2 md:grid-cols-3;
+}
+
+/* Gig Board teaser */
+.landing-gig-teaser-subtitle {
+  @apply mt-1 text-sm text-ink-400;
+}
+
+.landing-browse-gigs-link {
+  @apply flex items-center gap-1 text-sm font-medium text-brand-400 hover:text-brand-300;
+}
+
+.landing-gig-teaser-grid {
+  @apply mt-6 grid gap-4 md:grid-cols-3;
+}
+
+.landing-gig-teaser-card {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900 p-5 transition hover:-translate-y-1 hover:border-brand-500/50;
+}
+
+.landing-gig-teaser-card-header {
+  @apply flex items-center justify-between gap-2;
+}
+
+.landing-gig-teaser-category {
+  @apply rounded-full bg-brand-500/10 px-2.5 py-1 text-xs font-medium text-brand-400;
+}
+
+.landing-gig-teaser-urgent {
+  @apply flex items-center gap-1 rounded-full bg-accent-500/10 px-2.5 py-1 text-xs font-semibold text-accent-400;
+}
+
+.landing-gig-teaser-title {
+  @apply mt-3 font-semibold text-ink-100;
+}
+
+.landing-gig-teaser-location {
+  @apply mt-2 flex items-center gap-1 text-xs text-ink-400;
+}
+
+.landing-gig-teaser-budget {
+  @apply mt-3 text-sm font-medium text-ink-100;
+}
+
+/* Leaderboard teaser */
+.landing-leaderboard-card {
+  @apply rounded-3xl border border-ink-700/60 bg-gradient-to-br from-ink-900 to-ink-950 p-8 md:p-10;
+}
+
+.landing-leaderboard-header {
+  @apply flex flex-wrap items-center justify-between gap-4;
+}
+
+.landing-leaderboard-badge {
+  @apply inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-gold-400;
+}
+
+.landing-leaderboard-badge-icon {
+  @apply fill-gold-400;
+}
+
+.landing-leaderboard-title {
+  @apply mt-2 text-2xl font-semibold text-ink-100;
+}
+
+.landing-leaderboard-link {
+  @apply rounded-lg border border-ink-600 px-4 py-2 text-sm font-medium text-ink-100 hover:bg-ink-800;
+}
+
+.landing-leaderboard-grid {
+  @apply mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-5;
+}
+
+.landing-leaderboard-item {
+  @apply flex items-center gap-3 rounded-xl border border-ink-800 bg-ink-900/60 p-3 hover:border-brand-500/50;
+}
+
+.landing-leaderboard-rank {
+  @apply text-sm font-bold text-ink-500;
+}
+
+.landing-leaderboard-avatar {
+  @apply h-9 w-9 rounded-full object-cover;
+}
+
+.landing-leaderboard-info {
+  @apply min-w-0;
+}
+
+.landing-leaderboard-name {
+  @apply truncate text-sm font-medium text-ink-100;
+}
+
+.landing-leaderboard-rating {
+  @apply text-xs text-ink-400;
+}
+
+/* Trust strip */
+.landing-section-trust {
+  @apply mx-auto max-w-7xl px-4 pb-20 md:px-8;
+}
+
+.landing-trust-grid {
+  @apply grid gap-6 sm:grid-cols-3;
+}
+
+.landing-trust-card {
+  @apply flex items-start gap-3 rounded-2xl border border-ink-800 p-5;
+}
+
+.landing-trust-icon {
+  @apply mt-0.5 text-brand-400;
+}
+
+.landing-trust-title {
+  @apply font-medium text-ink-100;
+}
+
+.landing-trust-text {
+  @apply text-sm text-ink-400;
+}

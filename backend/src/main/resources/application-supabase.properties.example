@@ -1,0 +1,22 @@
+# Placeholder for the future "online" deployment profile using Supabase's
+# managed Postgres. Rename this file to application-supabase.properties and
+# fill in your project's connection details when you're ready to go live.
+#
+# Supabase is Postgres, not MySQL, so before using this profile:
+#   1. Add the Postgres driver dependency to pom.xml:
+#        <dependency>
+#          <groupId>org.postgresql</groupId>
+#          <artifactId>postgresql</artifactId>
+#          <scope>runtime</scope>
+#        </dependency>
+#   2. Get your connection string from Supabase Project Settings -> Database.
+
+spring.datasource.url=jdbc:postgresql://${SUPABASE_DB_HOST}:5432/postgres?sslmode=require
+spring.datasource.username=${SUPABASE_DB_USER:postgres}
+spring.datasource.password=${SUPABASE_DB_PASSWORD}
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+gigvorax.frontend-url=${GIGVORAX_FRONTEND_URL}

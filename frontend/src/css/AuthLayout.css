@@ -1,0 +1,39 @@
+/* Styles for src/components/AuthLayout.jsx. See Navbar.css for the
+   established convention this file follows. */
+@reference "./general.css";
+
+.auth-layout-wrapper {
+  @apply relative flex min-h-[calc(100svh-64px)] items-center justify-center overflow-hidden px-4 py-12;
+}
+
+.auth-layout-glow {
+  @apply absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_20%,rgba(139,92,246,0.2),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(236,72,153,0.15),transparent_40%)];
+}
+
+.auth-layout-card {
+  @apply w-full max-w-md rounded-2xl border border-ink-700/60 bg-ink-900 p-8 shadow-2xl shadow-black/40;
+}
+
+.auth-layout-brand {
+  @apply mb-6 flex items-center gap-2;
+}
+
+.auth-layout-brand-icon {
+  @apply h-8 w-auto dark:invert;
+}
+
+.auth-layout-brand-text {
+  @apply text-lg font-semibold text-ink-100;
+}
+
+.auth-layout-title {
+  @apply text-2xl font-semibold text-ink-100;
+}
+
+.auth-layout-subtitle {
+  @apply mt-1 text-sm text-ink-400;
+}
+
+.auth-layout-content {
+  @apply mt-6;
+}

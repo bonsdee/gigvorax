@@ -1,0 +1,114 @@
+/* Styles for src/pages/Messages.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.messages-page {
+  @apply mx-auto max-w-6xl px-4 py-8 md:px-8;
+}
+
+.messages-heading {
+  @apply text-2xl font-semibold text-ink-100;
+}
+
+.messages-panel {
+  @apply mt-6 grid overflow-hidden rounded-2xl border border-ink-700/60 md:grid-cols-[280px_1fr];
+}
+
+.messages-thread-list {
+  @apply scrollbar-thin overflow-y-auto border-b border-ink-800 bg-ink-900 md:border-b-0 md:border-r;
+}
+
+.messages-thread-item {
+  @apply flex w-full items-center gap-3 border-b border-ink-800 p-4 text-left hover:bg-ink-800/60;
+}
+
+.messages-thread-item-active {
+  @apply bg-ink-800;
+}
+
+.messages-thread-avatar {
+  @apply h-10 w-10 rounded-full object-cover;
+}
+
+.messages-thread-info {
+  @apply min-w-0 flex-1;
+}
+
+.messages-thread-row {
+  @apply flex items-center justify-between;
+}
+
+.messages-thread-name {
+  @apply truncate text-sm font-medium text-ink-100;
+}
+
+.messages-unread-badge {
+  @apply rounded-full bg-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white;
+}
+
+.messages-thread-preview {
+  @apply truncate text-xs text-ink-400;
+}
+
+.messages-chat-panel {
+  @apply flex flex-col bg-ink-950;
+}
+
+.messages-chat-header {
+  @apply flex items-center gap-3 border-b border-ink-800 p-4;
+}
+
+.messages-chat-avatar {
+  @apply h-9 w-9 rounded-full object-cover;
+}
+
+.messages-chat-name {
+  @apply font-medium text-ink-100;
+}
+
+.messages-chat-body {
+  @apply scrollbar-thin flex-1 space-y-3 overflow-y-auto p-4;
+}
+
+.messages-bubble-row {
+  @apply flex;
+}
+
+.messages-bubble-row-me {
+  @apply justify-end;
+}
+
+.messages-bubble-row-them {
+  @apply justify-start;
+}
+
+.messages-bubble {
+  @apply max-w-xs rounded-2xl px-4 py-2 text-sm;
+}
+
+.messages-bubble-me {
+  @apply bg-gradient-brand text-white;
+}
+
+.messages-bubble-them {
+  @apply bg-ink-800 text-ink-100;
+}
+
+.messages-composer {
+  @apply flex items-center gap-2 border-t border-ink-800 p-3;
+}
+
+.messages-composer-input {
+  @apply flex-1 rounded-full border border-ink-700 bg-ink-900 px-4 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none;
+}
+
+.messages-composer-send {
+  @apply grid h-10 w-10 place-items-center rounded-full bg-gradient-brand text-white;
+}
+
+.messages-empty-state {
+  @apply grid flex-1 place-items-center text-ink-500;
+}

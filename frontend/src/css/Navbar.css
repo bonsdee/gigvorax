@@ -1,0 +1,113 @@
+/* Styles for src/components/Navbar.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.navbar {
+  @apply sticky top-0 z-50 border-b border-ink-700/60 bg-ink-950/80 backdrop-blur-md;
+}
+
+.navbar-inner {
+  @apply mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-8;
+}
+
+.navbar-brand {
+  @apply flex items-center gap-2;
+}
+
+.navbar-brand-icon {
+  @apply h-8 w-auto dark:invert;
+}
+
+.navbar-brand-text {
+  @apply text-lg font-semibold tracking-tight;
+}
+
+.navbar-links {
+  @apply hidden items-center gap-7 md:flex;
+}
+
+.navbar-link {
+  @apply text-sm font-medium transition-colors;
+}
+
+.navbar-link-active {
+  @apply text-ink-100;
+}
+
+.navbar-link-inactive {
+  @apply text-ink-300 hover:text-ink-100;
+}
+
+.navbar-actions {
+  @apply hidden items-center gap-3 md:flex;
+}
+
+.navbar-search-btn {
+  @apply flex items-center gap-2 rounded-lg border border-ink-700 px-3 py-1.5 text-xs text-ink-400 transition hover:border-ink-500 hover:text-ink-100;
+}
+
+.navbar-kbd {
+  @apply ml-1 rounded border border-ink-700 px-1 py-0.5 text-[10px];
+}
+
+/* Shared by the theme toggle, messages/dashboard links, logout button, and
+   their mobile-row equivalents — they were all the exact same utility
+   string in the original markup. */
+.navbar-icon-btn {
+  @apply rounded-lg p-2 text-ink-300 hover:bg-ink-800 hover:text-ink-100;
+}
+
+.navbar-divider {
+  @apply mx-1 h-6 w-px bg-ink-700;
+}
+
+.navbar-avatar {
+  @apply h-8 w-8 rounded-full object-cover;
+}
+
+.navbar-login-link {
+  @apply text-sm font-medium text-ink-300 hover:text-ink-100;
+}
+
+.navbar-signup-btn {
+  @apply rounded-lg bg-gradient-brand px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition hover:opacity-90;
+}
+
+.navbar-mobile-actions {
+  @apply flex items-center gap-1 md:hidden;
+}
+
+.navbar-menu-btn {
+  @apply p-2 text-ink-200;
+}
+
+.navbar-mobile-panel {
+  @apply border-t border-ink-700/60 px-4 py-4 md:hidden;
+}
+
+.navbar-mobile-links {
+  @apply flex flex-col gap-4;
+}
+
+.navbar-mobile-link-icon {
+  @apply flex items-center gap-2;
+}
+
+.navbar-mobile-divider {
+  @apply my-2 h-px bg-ink-700;
+}
+
+.navbar-mobile-menu-link {
+  @apply text-sm font-medium text-ink-200;
+}
+
+.navbar-mobile-logout {
+  @apply text-left text-sm font-medium text-accent-400;
+}
+
+.navbar-mobile-signup-btn {
+  @apply rounded-lg bg-gradient-brand px-4 py-2 text-center text-sm font-semibold text-white;
+}

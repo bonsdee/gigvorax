@@ -1,0 +1,112 @@
+/* Styles for src/pages/Dashboard.jsx. */
+@reference "./general.css";
+
+.dashboard-page {
+  @apply mx-auto max-w-6xl px-4 py-8 md:px-8;
+}
+
+.dashboard-header {
+  @apply flex flex-wrap items-center justify-between gap-4;
+}
+
+.dashboard-heading {
+  @apply text-2xl font-semibold text-ink-100;
+}
+
+.dashboard-subtitle {
+  @apply mt-1 text-ink-400;
+}
+
+.dashboard-role-toggle {
+  @apply flex items-center gap-2 rounded-full border border-ink-700 bg-ink-900 p-1 text-xs;
+}
+
+.dashboard-toggle-btn {
+  @apply rounded-full px-3 py-1.5;
+}
+
+.dashboard-toggle-active {
+  @apply bg-gradient-brand text-white;
+}
+
+.dashboard-toggle-inactive {
+  @apply text-ink-400;
+}
+
+.dashboard-stat-grid {
+  @apply mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-4;
+}
+
+.dashboard-stat-grid-client {
+  @apply mt-6 grid gap-4 sm:grid-cols-3;
+}
+
+/* Shared by the PostComposer wrapper and the Timeline wrapper — identical
+   utility string in the original markup. */
+.dashboard-section {
+  @apply mt-8;
+}
+
+/* Shared by both the performer "Booking requests" panel and the client
+   "Your bookings" panel — identical utility string. */
+.dashboard-panel {
+  @apply mt-8 rounded-2xl border border-ink-700/60 bg-ink-900;
+}
+
+.dashboard-panel-header {
+  @apply flex items-center justify-between border-b border-ink-800 p-4;
+}
+
+.dashboard-panel-title {
+  @apply font-semibold text-ink-100;
+}
+
+.dashboard-list {
+  @apply divide-y divide-ink-800;
+}
+
+.dashboard-row {
+  @apply flex flex-wrap items-center justify-between gap-3 p-4;
+}
+
+/* Shared by the event/client(or performer) name line and the amount span —
+   identical utility string in both the performer and client views. */
+.dashboard-strong-text {
+  @apply font-medium text-ink-100;
+}
+
+.dashboard-row-meta {
+  @apply text-sm text-ink-400;
+}
+
+.dashboard-row-actions {
+  @apply flex items-center gap-3;
+}
+
+.dashboard-status-badge {
+  @apply rounded-full px-3 py-1 text-xs font-medium capitalize;
+}
+
+.dashboard-status-confirmed {
+  @apply bg-emerald-500/10 text-emerald-400;
+}
+
+.dashboard-status-pending {
+  @apply bg-gold-400/10 text-gold-400;
+}
+
+.dashboard-status-completed {
+  @apply bg-ink-700 text-ink-300;
+}
+
+.dashboard-decision-actions {
+  @apply flex gap-2;
+}
+
+.dashboard-accept-btn {
+  @apply rounded-lg bg-gradient-brand px-3 py-1.5 text-xs font-semibold text-white;
+}
+
+.dashboard-decline-btn {
+  @apply rounded-lg border border-ink-700 px-3 py-1.5 text-xs font-semibold text-ink-300;
+}

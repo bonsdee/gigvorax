@@ -1,0 +1,71 @@
+/* Styles for src/components/PostComposer.jsx. */
+@reference "./general.css";
+
+.post-composer {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900 p-5;
+}
+
+.post-composer-title {
+  @apply font-semibold text-ink-100;
+}
+
+.post-composer-subtitle {
+  @apply mt-1 text-sm text-ink-400;
+}
+
+.post-composer-error {
+  @apply mt-3 rounded-lg bg-accent-500/10 px-3 py-2 text-xs text-accent-400;
+}
+
+.post-composer-upload-btn {
+  @apply mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ink-700 py-8 text-sm font-medium text-ink-300 transition hover:border-brand-500 hover:text-ink-100 disabled:opacity-60;
+}
+
+.post-composer-spinner {
+  @apply animate-spin;
+}
+
+.post-composer-form {
+  @apply mt-4 space-y-3;
+}
+
+.post-composer-preview-box {
+  @apply relative mx-auto aspect-square w-48 overflow-hidden rounded-xl border border-ink-800 bg-ink-950;
+}
+
+/* Shared by both the preview <img> and <video> — identical utility string. */
+.post-composer-media {
+  @apply h-full w-full object-cover;
+}
+
+.post-composer-duration-badge {
+  @apply pointer-events-none absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white;
+}
+
+.post-composer-remove-preview-btn {
+  @apply absolute right-1.5 top-1.5 rounded-full bg-black/70 p-1 text-white;
+}
+
+.post-composer-textarea {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-800 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none;
+}
+
+.post-composer-tag-list {
+  @apply flex flex-wrap gap-2;
+}
+
+.post-composer-tag-pill {
+  @apply flex items-center gap-1 rounded-full bg-brand-500/10 px-2.5 py-1 text-xs font-medium text-brand-400;
+}
+
+.post-composer-tag-remove-btn {
+  @apply ml-0.5 text-brand-400/70 hover:text-brand-300;
+}
+
+.post-composer-select {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-800 px-3 py-2 text-sm text-ink-100 focus:border-brand-500 focus:outline-none;
+}
+
+.post-composer-submit-btn {
+  @apply w-full rounded-lg bg-gradient-brand py-2.5 text-sm font-semibold text-white transition hover:opacity-90;
+}

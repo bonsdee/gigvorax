@@ -1,0 +1,45 @@
+/* Styles for src/pages/Login.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.login-divider {
+  @apply my-5 flex items-center gap-3 text-xs text-ink-500;
+}
+
+/* Shared by both divider lines flanking "or continue with email". */
+.login-divider-line {
+  @apply h-px flex-1 bg-ink-700;
+}
+
+.login-form {
+  @apply space-y-4;
+}
+
+/* Shared by the Email and Password field labels. */
+.login-label {
+  @apply mb-1 block text-sm text-ink-300;
+}
+
+/* Shared by the Email and Password inputs. */
+.login-input {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none;
+}
+
+.login-error {
+  @apply text-sm text-accent-400;
+}
+
+.login-submit-btn {
+  @apply w-full rounded-lg bg-gradient-brand py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition hover:opacity-90 disabled:opacity-60;
+}
+
+.login-footer-text {
+  @apply mt-6 text-center text-sm text-ink-400;
+}
+
+.login-footer-link {
+  @apply font-medium text-brand-400 hover:text-brand-300;
+}

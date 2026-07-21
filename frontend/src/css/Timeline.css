@@ -1,0 +1,80 @@
+/* Styles for src/components/Timeline.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.timeline-heading {
+  @apply mt-10 text-lg font-semibold text-ink-100;
+}
+
+.timeline-posts {
+  @apply mt-4 space-y-5;
+}
+
+.timeline-post {
+  @apply rounded-2xl border border-ink-700/60 bg-ink-900 p-4;
+}
+
+.timeline-post-header {
+  @apply flex items-center gap-3;
+}
+
+.timeline-avatar {
+  @apply h-9 w-9 rounded-full object-cover;
+}
+
+.timeline-post-meta {
+  @apply min-w-0;
+}
+
+.timeline-post-name {
+  @apply text-sm font-medium text-ink-100;
+}
+
+.timeline-post-time {
+  @apply text-xs text-ink-500;
+}
+
+.timeline-media {
+  @apply relative mt-3 overflow-hidden rounded-xl border border-ink-800 bg-ink-950;
+}
+
+/* Shared by the image and video post media — same utility string in the
+   original markup. */
+.timeline-media-content {
+  @apply max-h-[420px] w-full object-cover;
+}
+
+.timeline-duration-badge {
+  @apply pointer-events-none absolute bottom-2 right-2 flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-white;
+}
+
+.timeline-caption {
+  @apply mt-3 text-sm text-ink-200;
+}
+
+.timeline-featuring {
+  @apply mt-2 flex flex-wrap items-center gap-1 text-xs text-brand-400;
+}
+
+.timeline-tagged-link {
+  @apply hover:text-brand-300;
+}
+
+.timeline-like-btn {
+  @apply mt-3 flex items-center gap-1.5 text-sm font-medium transition;
+}
+
+.timeline-like-btn-active {
+  @apply text-accent-400;
+}
+
+.timeline-like-btn-inactive {
+  @apply text-ink-400 hover:text-ink-100;
+}
+
+.timeline-heart-filled {
+  @apply fill-accent-400;
+}

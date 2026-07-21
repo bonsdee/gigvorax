@@ -1,0 +1,66 @@
+/* Styles for src/components/CommandPalette.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.command-palette-overlay {
+  @apply fixed inset-0 z-[100] flex items-start justify-center bg-black/50 px-4 pt-[12vh];
+}
+
+.command-palette-panel {
+  @apply w-full max-w-lg overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl shadow-black/40;
+}
+
+.command-palette-search-row {
+  @apply flex items-center gap-3 border-b border-ink-800 px-4 py-3;
+}
+
+.command-palette-search-icon {
+  @apply text-ink-400;
+}
+
+.command-palette-input {
+  @apply w-full bg-transparent text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none;
+}
+
+.command-palette-kbd {
+  @apply rounded border border-ink-700 px-1.5 py-0.5 text-[10px] text-ink-500;
+}
+
+.command-palette-results {
+  @apply scrollbar-thin max-h-80 overflow-y-auto p-2;
+}
+
+.command-palette-empty {
+  @apply px-3 py-6 text-center text-sm text-ink-400;
+}
+
+.command-palette-item {
+  @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition;
+}
+
+.command-palette-item-active {
+  @apply bg-ink-800;
+}
+
+.command-palette-item-inactive {
+  @apply hover:bg-ink-800/60;
+}
+
+.command-palette-item-icon {
+  @apply grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg bg-ink-800 text-ink-300;
+}
+
+.command-palette-item-text {
+  @apply min-w-0 flex-1;
+}
+
+.command-palette-item-label {
+  @apply block truncate text-sm font-medium text-ink-100;
+}
+
+.command-palette-item-subtitle {
+  @apply block truncate text-xs text-ink-400;
+}

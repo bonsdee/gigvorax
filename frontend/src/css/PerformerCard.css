@@ -1,0 +1,77 @@
+/* Styles for src/components/PerformerCard.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.performer-card {
+  /* "group" is a Tailwind marker class (not a real utility), so it can't be
+     @apply-ed here — it stays as a literal className in the JSX alongside
+     this class, so descendants' group-hover: utilities keep working. */
+  @apply overflow-hidden rounded-2xl border border-ink-700/60 bg-ink-900 transition hover:-translate-y-1 hover:border-brand-500/50 hover:shadow-xl hover:shadow-brand-500/10;
+}
+
+.performer-card-cover {
+  @apply relative h-36 w-full overflow-hidden;
+}
+
+.performer-card-cover-img {
+  @apply h-full w-full object-cover transition duration-500 group-hover:scale-105;
+}
+
+.performer-card-gradient {
+  @apply absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent;
+}
+
+.performer-card-trending-badge {
+  @apply absolute right-3 top-3 rounded-full bg-accent-500/90 px-2 py-1 text-xs font-semibold text-white;
+}
+
+.performer-card-avatar {
+  @apply absolute -bottom-6 left-4 h-14 w-14 rounded-full border-4 border-ink-900 object-cover;
+}
+
+.performer-card-body {
+  @apply px-4 pb-4 pt-9;
+}
+
+.performer-card-name-row {
+  @apply flex items-center gap-1.5;
+}
+
+.performer-card-name {
+  @apply font-semibold text-ink-100;
+}
+
+.performer-card-verified-icon {
+  @apply text-brand-400;
+}
+
+.performer-card-category {
+  @apply text-sm text-ink-300;
+}
+
+.performer-card-location {
+  @apply mt-1 flex items-center gap-1 text-xs text-ink-400;
+}
+
+.performer-card-distance {
+  @apply ml-1 flex items-center gap-1 text-brand-400;
+}
+
+.performer-card-rating-row {
+  @apply mt-3 flex items-center justify-between;
+}
+
+.performer-card-price-row {
+  @apply mt-3 flex items-center justify-between border-t border-ink-800 pt-3;
+}
+
+.performer-card-price-label {
+  @apply text-xs text-ink-400;
+}
+
+.performer-card-price {
+  @apply font-semibold text-ink-100;
+}

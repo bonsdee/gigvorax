@@ -1,0 +1,34 @@
+/* Styles for src/components/StatCard.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.stat-card {
+  @apply flex items-center gap-4 rounded-2xl border border-ink-700/60 bg-ink-900 p-5;
+}
+
+.stat-card-icon {
+  @apply grid h-11 w-11 place-items-center rounded-xl;
+}
+
+.stat-card-icon-gold {
+  @apply text-gold-400 bg-gold-400/10;
+}
+
+.stat-card-icon-accent {
+  @apply text-accent-400 bg-accent-400/10;
+}
+
+.stat-card-icon-brand {
+  @apply text-brand-400 bg-brand-400/10;
+}
+
+.stat-card-value {
+  @apply text-2xl font-semibold text-ink-100;
+}
+
+.stat-card-label {
+  @apply text-sm text-ink-400;
+}

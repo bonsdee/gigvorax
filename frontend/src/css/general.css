@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* Manual (class-based) dark mode instead of the media-query default,
+   so the toggle in Navbar can control it regardless of OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* These are the LIGHT mode values (the default, before .dark is applied).
+     Every component references these named color tokens instead of raw
+     colors, so overriding them under .dark below (see the plain CSS block
+     further down) re-themes the whole app with no changes needed in any
+     component file. */
+  --color-ink-950: #ffffff;
+  --color-ink-900: #f5f4fa;
+  --color-ink-800: #ebe9f5;
+  --color-ink-700: #d8d6e8;
+  --color-ink-600: #c3c1d9;
+  --color-ink-500: #6f6d8a;
+  --color-ink-400: #57556e;
+  --color-ink-300: #403e54;
+  --color-ink-200: #262438;
+  --color-ink-100: #0d0c16;
+
+  --color-brand-500: #8b5cf6;
+  --color-brand-400: #7c3aed;
+  --color-brand-300: #6d28d9;
+  --color-brand-600: #6d28d9;
+
+  --color-accent-500: #ec4899;
+  --color-accent-400: #db2777;
+
+  --color-gold-500: #b45309;
+  --color-gold-400: #a15c07;
+}
+
+/* Dark mode overrides — same token names, different values. Applied on
+   <html class="dark">, which ThemeContext toggles. Because every utility
+   class Tailwind generated above (bg-ink-950, text-ink-100, text-brand-400,
+   etc.) reads from these CSS variables at paint time, this single block is
+   enough to re-theme every page. */
+.dark {
+  --color-ink-950: #05050a;
+  --color-ink-900: #0b0b12;
+  --color-ink-800: #12121c;
+  --color-ink-700: #1a1a28;
+  --color-ink-600: #262638;
+  --color-ink-500: #3a3a52;
+  --color-ink-400: #5a5a78;
+  --color-ink-300: #8686a3;
+  --color-ink-200: #b8b8cc;
+  --color-ink-100: #e4e4ee;
+
+  --color-brand-500: #8b5cf6;
+  --color-brand-400: #a78bfa;
+  --color-brand-300: #c4b5fd;
+  --color-brand-600: #7c3aed;
+
+  --color-accent-500: #ec4899;
+  --color-accent-400: #f472b6;
+
+  --color-gold-500: #f5b942;
+  --color-gold-400: #ffd166;
+}
+
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--color-brand-500);
+  color: white;
+}
+
+/* @utility (not a plain class) so it can be @applied from the per-component
+   CSS files in this folder, same reasoning as bg-gradient-brand below. */
+@utility scrollbar-thin {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--color-ink-600);
+    border-radius: 999px;
+  }
+}
+
+/* Defined via @utility (not a plain class) so these behave like real
+   Tailwind utilities — usable directly in JSX className strings AND via
+   @apply from the per-component CSS files in this folder. */
+@utility bg-gradient-brand {
+  background-image: linear-gradient(135deg, var(--color-brand-500), var(--color-accent-500));
+}
+
+@utility text-gradient-brand {
+  background-image: linear-gradient(135deg, var(--color-brand-400), var(--color-accent-400));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

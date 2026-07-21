@@ -1,0 +1,34 @@
+/* Styles for src/pages/HowItWorks.jsx. */
+@reference "./general.css";
+
+.how-it-works-page {
+  @apply mx-auto max-w-4xl px-4 py-14 md:px-8;
+}
+
+.how-it-works-heading {
+  @apply text-3xl font-semibold text-ink-100;
+}
+
+.how-it-works-subtitle {
+  @apply mt-2 text-ink-400;
+}
+
+.how-it-works-steps {
+  @apply mt-10 space-y-6;
+}
+
+.how-it-works-step {
+  @apply flex gap-4 rounded-2xl border border-ink-700/60 bg-ink-900 p-6;
+}
+
+.how-it-works-step-icon {
+  @apply grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-400;
+}
+
+.how-it-works-step-title {
+  @apply font-semibold text-ink-100;
+}
+
+.how-it-works-step-text {
+  @apply mt-1 text-sm text-ink-400;
+}

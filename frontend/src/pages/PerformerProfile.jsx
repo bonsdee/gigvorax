@@ -1,0 +1,114 @@
+import { useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { MapPin, BadgeCheck, MessageCircle, Eye } from 'lucide-react'
+import { performers, reviews as allReviews } from '../api/mockData'
+import RatingStars from '../components/RatingStars'
+import BookingModal from '../components/BookingModal'
+import Timeline from '../components/Timeline'
+import '../css/PerformerProfile.css'
+
+export default function PerformerProfile() {
+  const { id } = useParams()
+  const performer = performers.find((p) => p.id === id)
+  const reviews = allReviews.filter((r) => r.performerId === id)
+  const [showBooking, setShowBooking] = useState(false)
+
+  if (!performer) {
+    return (
+      <div className="performer-profile-not-found">
+        <p className="performer-profile-not-found-text">Performer not found.</p>
+        <Link to="/search" className="performer-profile-not-found-link">← Back to search</Link>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <div className="performer-profile-cover">
+        <img src={performer.cover} alt="" className="performer-profile-cover-img" />
+        <div className="performer-profile-cover-fade" />
+      </div>
+
+      <div className="performer-profile-container">
+        <div className="performer-profile-header">
+          <div className="performer-profile-identity">
+            <img src={performer.avatar} alt={performer.name} className="performer-profile-avatar" />
+            <div>
+              <div className="performer-profile-name-row">
+                <h1 className="performer-profile-name">{performer.name}</h1>
+                {performer.verified && <BadgeCheck size={20} className="performer-profile-verified-icon" />}
+              </div>
+              <p className="performer-profile-category">{performer.category}</p>
+              <p className="performer-profile-location"><MapPin size={14} /> {performer.location}</p>
+            </div>
+          </div>
+          <div className="performer-profile-actions">
+            <Link
+              to="/messages"
+              className="performer-profile-message-link"
+            >
+              <MessageCircle size={16} /> Message
+            </Link>
+            <button
+              onClick={() => setShowBooking(true)}
+              className="performer-profile-book-btn"
+            >
+              Request to book
+            </button>
+          </div>
+        </div>
+
+        <div className="performer-profile-stats">
+          <RatingStars rating={performer.rating} count={performer.reviewCount} />
+          <span className="performer-profile-views"><Eye size={14} /> {performer.views.toLocaleString()} profile views</span>
+          <span className="performer-profile-price">Starting at ₱{performer.priceFrom.toLocaleString()}</span>
+        </div>
+
+        <div className="performer-profile-grid">
+          <div className="performer-profile-main-col">
+            <h2 className="performer-profile-section-heading">About</h2>
+            <p className="performer-profile-bio">{performer.bio}</p>
+
+            <div className="performer-profile-tags">
+              {performer.tags.map((t) => (
+                <span key={t} className="performer-profile-tag">{t}</span>
+              ))}
+            </div>
+
+            <Timeline performer={performer} />
+
+            <h2 className="performer-profile-reviews-heading">Reviews ({reviews.length})</h2>
+            <div className="performer-profile-reviews-list">
+              {reviews.length === 0 && <p className="performer-profile-no-reviews">No reviews yet.</p>}
+              {reviews.map((r) => (
+                <div key={r.id} className="performer-profile-review-card">
+                  <div className="performer-profile-review-header">
+                    <p className="performer-profile-review-client">{r.clientName}</p>
+                    <RatingStars rating={r.rating} showValue={false} size={13} />
+                  </div>
+                  <p className="performer-profile-review-text">{r.text}</p>
+                  <p className="performer-profile-review-date">{r.date}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="performer-profile-sidebar-card">
+              <h3 className="performer-profile-sidebar-heading">Availability</h3>
+              <p className="performer-profile-sidebar-text">Send a request for your date — {performer.name} will confirm within 24 hours.</p>
+              <button
+                onClick={() => setShowBooking(true)}
+                className="performer-profile-sidebar-book-btn"
+              >
+                Check availability & book
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {showBooking && <BookingModal performer={performer} onClose={() => setShowBooking(false)} />}
+    </div>
+  )
+}

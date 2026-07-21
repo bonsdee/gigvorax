@@ -1,0 +1,56 @@
+/* Styles for src/components/PostGigModal.jsx. See Navbar.css for the
+   established convention this file follows. */
+@reference "./general.css";
+
+.post-gig-modal-overlay {
+  @apply fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/70 p-4 py-10;
+}
+
+.post-gig-modal-box {
+  @apply w-full max-w-lg rounded-2xl border border-ink-700 bg-ink-900 p-6;
+}
+
+.post-gig-modal-header {
+  @apply flex items-center justify-between;
+}
+
+.post-gig-modal-title {
+  @apply text-lg font-semibold text-ink-100;
+}
+
+.post-gig-modal-close-btn {
+  @apply text-ink-400 hover:text-ink-100;
+}
+
+.post-gig-modal-login-notice {
+  @apply mt-4 rounded-lg bg-brand-500/10 px-3 py-2 text-xs text-brand-300;
+}
+
+.post-gig-modal-form {
+  @apply mt-4 space-y-3;
+}
+
+.post-gig-modal-label {
+  @apply mb-1 block text-xs text-ink-300;
+}
+
+/* Shared by the title, event-type, location, and description fields —
+   identical utility string in the original markup (they all use a
+   placeholder). */
+.post-gig-modal-input {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-800 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none;
+}
+
+.post-gig-modal-grid-row {
+  @apply grid grid-cols-2 gap-3;
+}
+
+/* Shared by the category select, date, time, budget-from, and budget-to
+   fields — identical utility string (no placeholder styling needed). */
+.post-gig-modal-input-plain {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-800 px-3 py-2 text-sm text-ink-100 focus:border-brand-500 focus:outline-none;
+}
+
+.post-gig-modal-submit-btn {
+  @apply w-full rounded-lg bg-gradient-brand py-2.5 text-sm font-semibold text-white disabled:opacity-60;
+}

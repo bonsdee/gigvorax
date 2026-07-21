@@ -1,0 +1,11 @@
+/* Styles for src/components/Layout.jsx. See Navbar.css for the established
+   convention this file follows. */
+@reference "./general.css";
+
+.layout-wrapper {
+  @apply flex min-h-screen flex-col bg-ink-950 text-ink-100;
+}
+
+.layout-main {
+  @apply flex-1;
+}

@@ -1,0 +1,22 @@
+/* Styles for src/pages/NotFound.jsx. */
+@reference "./general.css";
+
+.not-found-page {
+  @apply mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center;
+}
+
+.not-found-code {
+  @apply text-6xl font-bold text-gradient-brand;
+}
+
+.not-found-heading {
+  @apply mt-4 text-2xl font-semibold text-ink-100;
+}
+
+.not-found-subtitle {
+  @apply mt-2 text-ink-400;
+}
+
+.not-found-home-link {
+  @apply mt-6 rounded-lg bg-gradient-brand px-5 py-2.5 text-sm font-semibold text-white;
+}

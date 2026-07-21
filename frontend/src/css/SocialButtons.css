@@ -1,0 +1,16 @@
+/* Styles for src/components/SocialButtons.jsx. Uses @apply so the Tailwind
+   utility values stay exactly the same as before — only the class names in
+   the JSX changed from raw utility strings to these semantic names.
+   @reference lets Tailwind resolve the theme/utilities defined in
+   general.css without re-emitting them here. */
+@reference "./general.css";
+
+.social-buttons {
+  @apply grid grid-cols-2 gap-3;
+}
+
+/* Shared by both the Google and Facebook buttons — identical utility
+   string in the original markup. */
+.social-buttons-btn {
+  @apply flex items-center justify-center gap-2 rounded-lg border border-ink-700 bg-ink-800 py-2.5 text-sm font-medium text-ink-100 transition hover:border-ink-500 hover:bg-ink-700;
+}

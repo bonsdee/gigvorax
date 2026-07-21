@@ -1,0 +1,58 @@
+/* Styles for src/pages/Signup.jsx. Uses @apply so the Tailwind utility
+   values stay exactly the same as before — only the class names in the JSX
+   changed from raw utility strings to these semantic names. @reference lets
+   Tailwind resolve the theme/utilities defined in general.css without
+   re-emitting them here. */
+@reference "./general.css";
+
+.signup-role-grid {
+  @apply mb-6 grid grid-cols-2 gap-3;
+}
+
+.signup-role-btn {
+  @apply flex flex-col items-center gap-2 rounded-xl border p-4 text-sm transition;
+}
+
+.signup-role-btn-active {
+  @apply border-brand-500 bg-brand-500/10 text-ink-100;
+}
+
+.signup-role-btn-inactive {
+  @apply border-ink-700 text-ink-300 hover:border-ink-500;
+}
+
+.signup-divider-row {
+  @apply my-5 flex items-center gap-3 text-xs text-ink-500;
+}
+
+.signup-divider-line {
+  @apply h-px flex-1 bg-ink-700;
+}
+
+.signup-form {
+  @apply space-y-4;
+}
+
+.signup-label {
+  @apply mb-1 block text-sm text-ink-300;
+}
+
+.signup-input {
+  @apply w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 focus:border-brand-500 focus:outline-none;
+}
+
+.signup-error {
+  @apply text-sm text-accent-400;
+}
+
+.signup-submit-btn {
+  @apply w-full rounded-lg bg-gradient-brand py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-500/20 transition hover:opacity-90 disabled:opacity-60;
+}
+
+.signup-login-text {
+  @apply mt-6 text-center text-sm text-ink-400;
+}
+
+.signup-login-link {
+  @apply font-medium text-brand-400 hover:text-brand-300;
+}
