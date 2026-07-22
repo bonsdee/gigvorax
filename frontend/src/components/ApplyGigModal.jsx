@@ -8,14 +8,24 @@ export default function ApplyGigModal({ gig, onClose, onSubmit }) {
   const [note, setNote] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
     setSubmitting(true)
-    await new Promise((r) => setTimeout(r, 450)) // simulate request
-    setSubmitting(false)
-    setSubmitted(true)
-    onSubmit(gig.id, note)
+    try {
+      // Wait for the actual write (GigBoard.jsx#handleApply, which owns the
+      // real-vs-demo branching) before claiming success — previously this
+      // showed "sent" immediately and fired onSubmit without awaiting it, so
+      // a failed or silently-skipped application still looked like it worked.
+      await onSubmit(gig.id, note)
+      setSubmitted(true)
+    } catch {
+      setError('Could not send your application. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -47,6 +57,7 @@ export default function ApplyGigModal({ gig, onClose, onSubmit }) {
                 You'll need to log in to submit a real application — this demo request still works without it.
               </p>
             )}
+            {error && <p className="apply-gig-modal-error">{error}</p>}
             <p className="apply-gig-modal-gig-info">{gig.title} · {gig.location} · {gig.time}</p>
             <div>
               <label className="apply-gig-modal-label">Message to host (optional)</label>

@@ -87,7 +87,11 @@ export default function GigBoard() {
   const locations = useMemo(() => [...new Set(postings.map((g) => g.location))].sort(), [postings])
 
   const visible = useMemo(() => {
-    let list = postings.filter((g) => daysUntil(g.date) >= 0) // hide past postings
+    // Hide past postings from everyone else, but always let a host see their
+    // own — otherwise a stale posting just silently vanishes for the one
+    // person who'd actually want to know it's there (this is exactly what
+    // made a past-dated test posting look like a lost/failed post).
+    let list = postings.filter((g) => g.mine || daysUntil(g.date) >= 0)
     list = list.filter((g) => {
       const q = query.trim().toLowerCase()
       const matchesQuery = q
@@ -107,11 +111,18 @@ export default function GigBoard() {
 
   const todayCount = useMemo(() => postings.filter((g) => daysUntil(g.date) === 0).length, [postings])
 
+  // Only actually writes to gig_postings when someone is signed in (RLS
+  // requires auth.uid() = poster_id) — a logged-out visitor in live mode
+  // falls back to the same local-only preview mock mode always used, instead
+  // of silently failing the real insert. Lets errors from a genuine failure
+  // (signed in, but the write still fails) propagate so PostGigModal can
+  // show something instead of hanging forever.
   const handleCreate = async (form) => {
-    if (USE_SUPABASE) {
+    if (USE_SUPABASE && user) {
       const created = await createGigPosting(form, user)
       setPostings((prev) => [created, ...prev])
     } else {
+      await new Promise((r) => setTimeout(r, 450)) // simulate request
       const posting = {
         ...form,
         id: `g-local-${Date.now()}`,
@@ -124,8 +135,14 @@ export default function GigBoard() {
     setShowPostModal(false)
   }
 
+  // Same fallback shape as handleCreate above. Errors propagate to
+  // ApplyGigModal instead of being silently dropped.
   const handleApply = async (gigId) => {
-    if (USE_SUPABASE) await applyToGig(gigId, user)
+    if (USE_SUPABASE && user) {
+      await applyToGig(gigId, user)
+    } else {
+      await new Promise((r) => setTimeout(r, 450)) // simulate request
+    }
     setPostings((prev) => prev.map((g) => (g.id === gigId ? { ...g, applicantCount: (g.applicantCount ?? 0) + 1 } : g)))
     setAppliedIds((prev) => (prev.includes(gigId) ? prev : [...prev, gigId]))
   }
@@ -222,7 +239,7 @@ export default function GigBoard() {
         <ApplyGigModal
           gig={applyTarget}
           onClose={() => setApplyTarget(null)}
-          onSubmit={(gigId) => { handleApply(gigId); }}
+          onSubmit={handleApply}
         />
       )}
     </div>

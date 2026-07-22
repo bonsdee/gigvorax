@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Search, Home, LayoutDashboard, MessageCircle, Star, Info, LogOut, LogIn, UserPlus, Sun, Moon, Music4, Newspaper,
+  Search, Home, LayoutDashboard, MessageCircle, Star, Info, LogOut, LogIn, UserPlus, Sun, Moon, Music4, Newspaper, Rss,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -71,6 +71,7 @@ export default function CommandPalette() {
     ]
     if (user) {
       list.push(
+        { id: 'newsfeed', label: 'Newsfeed', subtitle: 'Posts from performers you follow', icon: Rss, run: () => navigate('/newsfeed') },
         { id: 'dashboard', label: 'Dashboard', subtitle: 'Your bookings', icon: LayoutDashboard, run: () => navigate('/dashboard') },
         { id: 'messages', label: 'Messages', subtitle: 'Conversations', icon: MessageCircle, run: () => navigate('/messages') },
         { id: 'logout', label: 'Log out', subtitle: user.email, icon: LogOut, run: () => { logout(); navigate('/') } },

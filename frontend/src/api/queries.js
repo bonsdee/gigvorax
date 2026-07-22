@@ -17,6 +17,7 @@ import * as mock from './mockData'
 function mapPerformer(row) {
   return {
     id: row.id,
+    profileId: row.profile_id ?? null,
     name: row.name,
     category: row.category,
     location: row.location,
@@ -353,6 +354,31 @@ export async function addTimelinePost(performerId, post) {
 export async function removeTimelinePost(postId) {
   if (!USE_SUPABASE) return
   const { error } = await supabase.from('performer_posts').delete().eq('id', postId)
+  assertNoError(error)
+}
+
+// ---------------------------------------------------------------------------
+// Follows — powers the Newsfeed. Mock mode has no server-side follow graph
+// (see FollowContext.jsx, which keeps its own list in localStorage instead),
+// so every function here is a no-op unless USE_SUPABASE is true.
+// ---------------------------------------------------------------------------
+export async function getFollowedPerformerIds(userId) {
+  if (!USE_SUPABASE || !userId) return []
+  const { data, error } = await supabase.from('follows').select('performer_id').eq('follower_id', userId)
+  assertNoError(error)
+  return data.map((row) => row.performer_id)
+}
+
+export async function followPerformer(userId, performerId) {
+  if (!USE_SUPABASE || !userId) return
+  const { error } = await supabase.from('follows').insert({ follower_id: userId, performer_id: performerId })
+  // Ignore "already following" conflicts (primary key) instead of surfacing an error.
+  if (error && error.code !== '23505') throw error
+}
+
+export async function unfollowPerformer(userId, performerId) {
+  if (!USE_SUPABASE || !userId) return
+  const { error } = await supabase.from('follows').delete().eq('follower_id', userId).eq('performer_id', performerId)
   assertNoError(error)
 }
 

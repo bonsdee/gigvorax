@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { MapPin, BadgeCheck, MessageCircle, Eye } from 'lucide-react'
+import { MapPin, BadgeCheck, MessageCircle, Eye, UserPlus, UserCheck } from 'lucide-react'
 import { getPerformerById, getReviewsForPerformer } from '../api/queries'
+import { useAuth } from '../context/AuthContext'
+import { useFollow } from '../context/FollowContext'
 import RatingStars from '../components/RatingStars'
 import BookingModal from '../components/BookingModal'
 import Timeline from '../components/Timeline'
@@ -9,10 +11,13 @@ import '../css/PerformerProfile.css'
 
 export default function PerformerProfile() {
   const { id } = useParams()
+  const { user } = useAuth()
+  const { isFollowing, follow, unfollow } = useFollow()
   const [performer, setPerformer] = useState(null)
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [showBooking, setShowBooking] = useState(false)
+  const [followBusy, setFollowBusy] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -41,6 +46,18 @@ export default function PerformerProfile() {
     )
   }
 
+  const following = isFollowing(performer.id)
+  const isOwnListing = user && performer.profileId && user.id === performer.profileId
+
+  const handleToggleFollow = async () => {
+    setFollowBusy(true)
+    try {
+      await (following ? unfollow(performer.id) : follow(performer.id))
+    } finally {
+      setFollowBusy(false)
+    }
+  }
+
   return (
     <div>
       <div className="performer-profile-cover">
@@ -62,6 +79,16 @@ export default function PerformerProfile() {
             </div>
           </div>
           <div className="performer-profile-actions">
+            {!isOwnListing && (
+              <button
+                onClick={handleToggleFollow}
+                disabled={followBusy}
+                className={following ? 'performer-profile-following-btn' : 'performer-profile-follow-btn'}
+              >
+                {following ? <UserCheck size={16} /> : <UserPlus size={16} />}
+                {following ? 'Following' : 'Follow'}
+              </button>
+            )}
             <Link
               to="/messages"
               className="performer-profile-message-link"

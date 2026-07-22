@@ -8,6 +8,7 @@ import Search from './pages/Search'
 import GigBoard from './pages/GigBoard'
 import PerformerProfile from './pages/PerformerProfile'
 import Leaderboard from './pages/Leaderboard'
+import Newsfeed from './pages/Newsfeed'
 import Messages from './pages/Messages'
 import Dashboard from './pages/Dashboard'
 import HowItWorks from './pages/HowItWorks'
@@ -25,6 +26,14 @@ export default function App() {
         <Route path="/performers/:id" element={<PerformerProfile />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route
+          path="/newsfeed"
+          element={
+            <ProtectedRoute>
+              <Newsfeed />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/messages"
           element={

@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { Menu, X, Search, MessageCircle, LayoutDashboard, LogOut, Sun, Moon } from 'lucide-react'
+import { Menu, X, Search, MessageCircle, LayoutDashboard, Rss, LogOut, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette'
@@ -49,6 +49,9 @@ export default function Navbar() {
           </button>
           {user ? (
             <>
+              <Link to="/newsfeed" className="navbar-icon-btn" title="Newsfeed">
+                <Rss size={20} />
+              </Link>
               <Link to="/messages" className="navbar-icon-btn">
                 <MessageCircle size={20} />
               </Link>
@@ -100,6 +103,7 @@ export default function Navbar() {
             <div className="navbar-mobile-divider" />
             {user ? (
               <>
+                <Link to="/newsfeed" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Newsfeed</Link>
                 <Link to="/dashboard" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Dashboard</Link>
                 <Link to="/messages" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Messages</Link>
                 <button onClick={() => { logout(); setOpen(false); navigate('/') }} className="navbar-mobile-logout">

@@ -37,7 +37,9 @@ export default function GigCard({ gig, applied, onApply }) {
 
       <div className="gig-card-footer">
         {gig.mine ? (
-          <span className="gig-card-mine-label">Your posting</span>
+          <span className="gig-card-mine-label">
+            Your posting{daysUntil(gig.date) < 0 && ' · Past'}
+          </span>
         ) : (
           <span className="gig-card-posted-label">Posted {new Date(gig.postedAt).toLocaleDateString()}</span>
         )}

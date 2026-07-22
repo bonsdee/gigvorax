@@ -19,18 +19,28 @@ export default function PostGigModal({ onClose, onSubmit }) {
     description: '',
   })
   const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setError('')
     setSubmitting(true)
-    await new Promise((r) => setTimeout(r, 450)) // simulate request
-    onSubmit({
-      ...form,
-      budgetFrom: Number(form.budgetFrom) || 0,
-      budgetTo: Number(form.budgetTo) || Number(form.budgetFrom) || 0,
-      hostName: user?.name ?? currentUserMock.name,
-      hostAvatar: user?.avatar ?? currentUserMock.avatar,
-    })
+    try {
+      // onSubmit (GigBoard.jsx#handleCreate) owns the real-vs-demo branching
+      // and its own simulated delay for the demo path — nothing to fake here.
+      await onSubmit({
+        ...form,
+        budgetFrom: Number(form.budgetFrom) || 0,
+        budgetTo: Number(form.budgetTo) || Number(form.budgetFrom) || 0,
+        hostName: user?.name ?? currentUserMock.name,
+        hostAvatar: user?.avatar ?? currentUserMock.avatar,
+      })
+      // No setSubmitting(false) on success — GigBoard.jsx closes this modal
+      // right after, so there's nothing left to reset.
+    } catch {
+      setError('Could not post your gig. Please try again.')
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -46,6 +56,7 @@ export default function PostGigModal({ onClose, onSubmit }) {
             You'll need to log in to keep this posting live — this demo still previews it in the feed.
           </p>
         )}
+        {error && <p className="post-gig-modal-error">{error}</p>}
 
         <form onSubmit={handleSubmit} className="post-gig-modal-form">
           <div>
