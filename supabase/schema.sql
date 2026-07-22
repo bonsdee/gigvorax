@@ -249,6 +249,10 @@ drop policy if exists "posters can update their own gig" on gig_postings;
 create policy "posters can update their own gig" on gig_postings
   for update using (auth.uid() = poster_id);
 
+drop policy if exists "posters can delete their own gig" on gig_postings;
+create policy "posters can delete their own gig" on gig_postings
+  for delete using (auth.uid() = poster_id);
+
 -- ---------------------------------------------------------------------------
 -- gig_applications: which signed-in user applied to which gig.
 -- ---------------------------------------------------------------------------

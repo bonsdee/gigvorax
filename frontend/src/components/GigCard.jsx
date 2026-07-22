@@ -1,9 +1,27 @@
-import { CalendarDays, MapPin, Wallet, Users, Flame } from 'lucide-react'
+import { useState } from 'react'
+import { CalendarDays, MapPin, Wallet, Users, Flame, Pencil, Trash2 } from 'lucide-react'
 import { daysUntil, formatEventDate } from '../utils/date'
 import '../css/GigCard.css'
 
-export default function GigCard({ gig, applied, onApply }) {
+export default function GigCard({ gig, applied, onApply, onEdit, onDelete }) {
   const urgent = daysUntil(gig.date) <= 1
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  const handleConfirmDelete = async () => {
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await onDelete(gig.id)
+      // No setDeleting(false) on success — GigBoard.jsx removes this card
+      // from the list right after, so there's nothing left to reset.
+    } catch {
+      setDeleteError('Could not delete this posting. Please try again.')
+      setDeleting(false)
+      setConfirmingDelete(false)
+    }
+  }
 
   return (
     <div className="gig-card">
@@ -43,19 +61,40 @@ export default function GigCard({ gig, applied, onApply }) {
         ) : (
           <span className="gig-card-posted-label">Posted {new Date(gig.postedAt).toLocaleDateString()}</span>
         )}
-        {!gig.mine && (
-          applied ? (
-            <span className="gig-card-applied-badge">Applied ✓</span>
+
+        {gig.mine ? (
+          confirmingDelete ? (
+            <div className="gig-card-delete-confirm">
+              <span className="gig-card-delete-confirm-text">Delete this posting?</span>
+              <button onClick={handleConfirmDelete} disabled={deleting} className="gig-card-delete-confirm-btn">
+                {deleting ? 'Deleting…' : 'Yes, delete'}
+              </button>
+              <button onClick={() => setConfirmingDelete(false)} disabled={deleting} className="gig-card-cancel-btn">
+                Cancel
+              </button>
+            </div>
           ) : (
-            <button
-              onClick={() => onApply(gig)}
-              className="gig-card-apply-btn"
-            >
-              Apply
-            </button>
+            <div className="gig-card-owner-actions">
+              <button onClick={() => onEdit(gig)} className="gig-card-edit-btn">
+                <Pencil size={13} /> Edit
+              </button>
+              <button onClick={() => setConfirmingDelete(true)} className="gig-card-delete-btn">
+                <Trash2 size={13} /> Delete
+              </button>
+            </div>
           )
+        ) : applied ? (
+          <span className="gig-card-applied-badge">Applied ✓</span>
+        ) : (
+          <button
+            onClick={() => onApply(gig)}
+            className="gig-card-apply-btn"
+          >
+            Apply
+          </button>
         )}
       </div>
+      {deleteError && <p className="gig-card-delete-error">{deleteError}</p>}
     </div>
   )
 }

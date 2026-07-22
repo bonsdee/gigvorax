@@ -78,3 +78,35 @@
 .gig-card-apply-btn {
   @apply rounded-lg bg-gradient-brand px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90;
 }
+
+.gig-card-owner-actions {
+  @apply flex items-center gap-2;
+}
+
+.gig-card-edit-btn {
+  @apply flex items-center gap-1 rounded-lg border border-ink-700 px-3 py-1.5 text-xs font-semibold text-ink-100 hover:bg-ink-800;
+}
+
+.gig-card-delete-btn {
+  @apply flex items-center gap-1 rounded-lg border border-ink-700 px-3 py-1.5 text-xs font-semibold text-accent-400 hover:bg-accent-500/10;
+}
+
+.gig-card-delete-confirm {
+  @apply flex flex-wrap items-center gap-2;
+}
+
+.gig-card-delete-confirm-text {
+  @apply text-xs text-ink-300;
+}
+
+.gig-card-delete-confirm-btn {
+  @apply rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60;
+}
+
+.gig-card-cancel-btn {
+  @apply rounded-lg border border-ink-700 px-3 py-1.5 text-xs font-semibold text-ink-300 hover:bg-ink-800 disabled:opacity-60;
+}
+
+.gig-card-delete-error {
+  @apply mt-2 text-xs text-accent-400;
+}

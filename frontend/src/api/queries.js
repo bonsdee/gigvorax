@@ -48,10 +48,18 @@ function mapReview(row) {
 }
 
 function mapGigPosting(row, currentUserId) {
+  // Prefer the poster's LIVE profile name/avatar (joined via poster_id —
+  // see the `profiles(...)` embed in getGigPostings/createGigPosting/
+  // updateGigPosting below) over host_name/host_avatar, which are just a
+  // one-time copy taken when the gig was first posted. Otherwise changing
+  // your name/photo later never shows up on gigs you already posted.
+  // Unclaimed demo postings have no poster_id to join through, so they fall
+  // back to the snapshot columns, same as before.
+  const liveProfile = row.profiles
   return {
     id: row.id,
-    hostName: row.host_name,
-    hostAvatar: row.host_avatar,
+    hostName: liveProfile?.name ?? row.host_name,
+    hostAvatar: liveProfile?.avatar_url ?? row.host_avatar,
     title: row.title,
     eventType: row.event_type,
     category: row.category,
@@ -68,11 +76,17 @@ function mapGigPosting(row, currentUserId) {
 }
 
 function mapBooking(row) {
+  // Same live-vs-snapshot preference as mapGigPosting above — prefer the
+  // client's/performer's current profile name (joined via client_id /
+  // performer_id in getBookings below) over client_name/performer_name,
+  // which are just a one-time copy taken when the booking was created.
+  // Unclaimed demo bookings have no client_id to join through, so they fall
+  // back to the snapshot, same as before.
   return {
     id: row.id,
     performerId: row.performer_id,
-    performerName: row.performer_name,
-    clientName: row.client_name,
+    performerName: row.performers?.name ?? row.performer_name,
+    clientName: row.profiles?.name ?? row.client_name,
     eventType: row.event_type,
     date: row.date,
     time: row.time,
@@ -223,7 +237,13 @@ export async function updatePerformerProfile(performerId, form) {
 // ---------------------------------------------------------------------------
 export async function getGigPostings(currentUserId) {
   if (!USE_SUPABASE) return mock.gigPostings
-  const { data, error } = await supabase.from('gig_postings').select('*').order('posted_at', { ascending: false })
+  // The `profiles(...)` embed joins through poster_id so mapGigPosting can
+  // show each host's current name/avatar instead of the frozen snapshot —
+  // see the comment on mapGigPosting above.
+  const { data, error } = await supabase
+    .from('gig_postings')
+    .select('*, profiles(name, avatar_url)')
+    .order('posted_at', { ascending: false })
   assertNoError(error)
   return data.map((row) => mapGigPosting(row, currentUserId))
 }
@@ -252,10 +272,46 @@ export async function createGigPosting(form, user) {
       budget_to: form.budgetTo,
       description: form.description,
     })
-    .select()
+    .select('*, profiles(name, avatar_url)')
     .single()
   assertNoError(error)
   return mapGigPosting(data, user?.id)
+}
+
+// form: same shape as createGigPosting above. Backs the "Edit" button on a
+// gig you posted (GigCard.jsx, via GigBoard.jsx's PostGigModal edit mode).
+// RLS ("posters can update their own gig" in schema.sql) already scopes
+// this to auth.uid() = poster_id.
+export async function updateGigPosting(gigId, form, currentUserId) {
+  if (!USE_SUPABASE) return null
+  const { data, error } = await supabase
+    .from('gig_postings')
+    .update({
+      title: form.title,
+      event_type: form.eventType,
+      category: form.category,
+      date: form.date,
+      time: form.time,
+      location: form.location,
+      budget_from: form.budgetFrom,
+      budget_to: form.budgetTo,
+      description: form.description,
+    })
+    .eq('id', gigId)
+    .select('*, profiles(name, avatar_url)')
+    .single()
+  assertNoError(error)
+  return mapGigPosting(data, currentUserId)
+}
+
+// Backs the "Delete" button on a gig you posted. Needs its own RLS policy
+// beyond the update one above — see "posters can delete their own gig" in
+// schema.sql. gig_applications rows for this gig cascade-delete along with
+// it (see the gig_id foreign key's ON DELETE CASCADE).
+export async function deleteGigPosting(gigId) {
+  if (!USE_SUPABASE) return
+  const { error } = await supabase.from('gig_postings').delete().eq('id', gigId)
+  assertNoError(error)
 }
 
 // Records the application and bumps applicant_count. Requires a signed-in
@@ -298,8 +354,14 @@ export async function getBookings() {
   if (!USE_SUPABASE) return mock.bookings
   // RLS already scopes this to the signed-in user's own bookings (as a
   // client or as the performer) plus unclaimed demo rows — see
-  // supabase/schema.sql.
-  const { data, error } = await supabase.from('bookings').select('*').order('date', { ascending: false })
+  // supabase/schema.sql. The `profiles(name)` / `performers(name)` embeds
+  // join through client_id / performer_id so mapBooking can show each
+  // side's current name instead of the frozen client_name/performer_name
+  // snapshot — see the comment on mapBooking above.
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('*, profiles(name), performers(name)')
+    .order('date', { ascending: false })
   assertNoError(error)
   return data.map(mapBooking)
 }

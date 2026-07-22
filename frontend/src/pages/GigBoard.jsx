@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Search as SearchIcon, Flame } from 'lucide-react'
 import { categories } from '../api/mockData'
-import { getGigPostings, getAppliedGigIds, createGigPosting, applyToGig } from '../api/queries'
+import {
+  getGigPostings,
+  getAppliedGigIds,
+  createGigPosting,
+  updateGigPosting,
+  deleteGigPosting,
+  applyToGig,
+} from '../api/queries'
 import { USE_SUPABASE } from '../api/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { daysUntil } from '../utils/date'
@@ -49,6 +56,7 @@ export default function GigBoard() {
   const [sort, setSort] = useState('soonest')
   const [showPostModal, setShowPostModal] = useState(false)
   const [applyTarget, setApplyTarget] = useState(null)
+  const [editTarget, setEditTarget] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -133,6 +141,31 @@ export default function GigBoard() {
       setPostings((prev) => [posting, ...prev])
     }
     setShowPostModal(false)
+  }
+
+  // Same real-vs-demo branching as handleCreate above. Backs the "Edit"
+  // button on a posting you own (GigCard.jsx), reusing PostGigModal in its
+  // edit-mode form.
+  const handleUpdate = async (gigId, form) => {
+    if (USE_SUPABASE && user) {
+      const updated = await updateGigPosting(gigId, form, user.id)
+      setPostings((prev) => prev.map((g) => (g.id === gigId ? updated : g)))
+    } else {
+      await new Promise((r) => setTimeout(r, 450)) // simulate request
+      setPostings((prev) => prev.map((g) => (g.id === gigId ? { ...g, ...form } : g)))
+    }
+    setEditTarget(null)
+  }
+
+  // Backs the "Delete" button on a posting you own. Errors propagate to
+  // GigCard so it can show something instead of silently doing nothing.
+  const handleDelete = async (gigId) => {
+    if (USE_SUPABASE && user) {
+      await deleteGigPosting(gigId)
+    } else {
+      await new Promise((r) => setTimeout(r, 350)) // simulate request
+    }
+    setPostings((prev) => prev.filter((g) => g.id !== gigId))
   }
 
   // Same fallback shape as handleCreate above. Errors propagate to
@@ -223,7 +256,14 @@ export default function GigBoard() {
           <p className="gig-board-count">{visible.length} open gig{visible.length !== 1 && 's'}</p>
           <div className="gig-board-list">
             {visible.map((g) => (
-              <GigCard key={g.id} gig={g} applied={appliedIds.includes(g.id)} onApply={setApplyTarget} />
+              <GigCard
+                key={g.id}
+                gig={g}
+                applied={appliedIds.includes(g.id)}
+                onApply={setApplyTarget}
+                onEdit={setEditTarget}
+                onDelete={handleDelete}
+              />
             ))}
           </div>
           {visible.length === 0 && (
@@ -235,6 +275,13 @@ export default function GigBoard() {
       )}
 
       {showPostModal && <PostGigModal onClose={() => setShowPostModal(false)} onSubmit={handleCreate} />}
+      {editTarget && (
+        <PostGigModal
+          gig={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSubmit={(form) => handleUpdate(editTarget.id, form)}
+        />
+      )}
       {applyTarget && (
         <ApplyGigModal
           gig={applyTarget}

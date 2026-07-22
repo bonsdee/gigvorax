@@ -5,19 +5,40 @@ import { currentUserMock } from '../api/mockData'
 import { categories } from '../api/queries'
 import '../css/PostGigModal.css'
 
-export default function PostGigModal({ onClose, onSubmit }) {
+// Doubles as both "Post a gig opening" (no `gig` prop) and "Edit gig
+// posting" (`gig` passed in, pre-filling every field) — GigBoard.jsx decides
+// which by whether it passes a gig, and closes over the right id/handler
+// (handleCreate vs handleUpdate) in the onSubmit it hands down, so this
+// component itself only ever needs to call onSubmit(form) the same way
+// either time.
+export default function PostGigModal({ gig, onClose, onSubmit }) {
   const { user } = useAuth()
-  const [form, setForm] = useState({
-    title: '',
-    eventType: '',
-    category: categories[0],
-    date: '',
-    time: '',
-    location: '',
-    budgetFrom: '',
-    budgetTo: '',
-    description: '',
-  })
+  const isEdit = Boolean(gig)
+  const [form, setForm] = useState(() =>
+    gig
+      ? {
+          title: gig.title,
+          eventType: gig.eventType,
+          category: gig.category,
+          date: gig.date,
+          time: gig.time,
+          location: gig.location,
+          budgetFrom: gig.budgetFrom,
+          budgetTo: gig.budgetTo,
+          description: gig.description,
+        }
+      : {
+          title: '',
+          eventType: '',
+          category: categories[0],
+          date: '',
+          time: '',
+          location: '',
+          budgetFrom: '',
+          budgetTo: '',
+          description: '',
+        }
+  )
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
@@ -26,19 +47,20 @@ export default function PostGigModal({ onClose, onSubmit }) {
     setError('')
     setSubmitting(true)
     try {
-      // onSubmit (GigBoard.jsx#handleCreate) owns the real-vs-demo branching
-      // and its own simulated delay for the demo path — nothing to fake here.
+      // onSubmit (GigBoard.jsx#handleCreate / #handleUpdate) owns the
+      // real-vs-demo branching and its own simulated delay for the demo path
+      // — nothing to fake here.
       await onSubmit({
         ...form,
         budgetFrom: Number(form.budgetFrom) || 0,
         budgetTo: Number(form.budgetTo) || Number(form.budgetFrom) || 0,
-        hostName: user?.name ?? currentUserMock.name,
-        hostAvatar: user?.avatar ?? currentUserMock.avatar,
+        hostName: gig?.hostName ?? user?.name ?? currentUserMock.name,
+        hostAvatar: gig?.hostAvatar ?? user?.avatar ?? currentUserMock.avatar,
       })
       // No setSubmitting(false) on success — GigBoard.jsx closes this modal
       // right after, so there's nothing left to reset.
     } catch {
-      setError('Could not post your gig. Please try again.')
+      setError(isEdit ? 'Could not save your changes. Please try again.' : 'Could not post your gig. Please try again.')
       setSubmitting(false)
     }
   }
@@ -47,11 +69,11 @@ export default function PostGigModal({ onClose, onSubmit }) {
     <div className="post-gig-modal-overlay">
       <div className="post-gig-modal-box">
         <div className="post-gig-modal-header">
-          <h3 className="post-gig-modal-title">Post a gig opening</h3>
+          <h3 className="post-gig-modal-title">{isEdit ? 'Edit gig posting' : 'Post a gig opening'}</h3>
           <button onClick={onClose} className="post-gig-modal-close-btn"><X size={20} /></button>
         </div>
 
-        {!user && (
+        {!user && !isEdit && (
           <p className="post-gig-modal-login-notice">
             You'll need to log in to keep this posting live — this demo still previews it in the feed.
           </p>
@@ -162,7 +184,7 @@ export default function PostGigModal({ onClose, onSubmit }) {
             disabled={submitting}
             className="post-gig-modal-submit-btn"
           >
-            {submitting ? 'Posting…' : 'Post to Gig Board'}
+            {submitting ? (isEdit ? 'Saving…' : 'Posting…') : isEdit ? 'Save changes' : 'Post to Gig Board'}
           </button>
         </form>
       </div>
