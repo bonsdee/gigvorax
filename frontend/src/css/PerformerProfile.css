@@ -21,8 +21,20 @@
   @apply mt-4 inline-block text-brand-400 hover:text-brand-300;
 }
 
+/* This used to be `w-full` with no width cap, so on a wide desktop screen it
+   stretched edge-to-edge across the whole viewport while its height stayed a
+   fixed, comparatively small 288px (md:h-72). object-cover on the <img>
+   inside then has to scale a photo up enormously to span that width, which
+   is what "too zoomed in on desktop" actually was — the wider the screen,
+   the more extreme the crop/zoom, even though nothing changed about the
+   photo itself. Capping the cover at the same max-w-5xl the rest of the
+   profile content already uses (.performer-profile-container) bounds its
+   width on large screens instead of letting it grow with the viewport, and
+   a taller desktop height gives object-cover a less extreme box to fill.
+   Below the 1024px breakpoint this max-width never applies, so mobile is
+   unchanged. */
 .performer-profile-cover {
-  @apply relative h-56 w-full overflow-hidden md:h-72;
+  @apply relative mx-auto h-56 w-full max-w-5xl overflow-hidden md:h-80;
 }
 
 .performer-profile-cover-img {
@@ -38,15 +50,27 @@
 }
 
 .performer-profile-header {
-  @apply -mt-14 flex flex-wrap items-end justify-between gap-4;
+  @apply flex flex-wrap items-end justify-between gap-4 pt-4;
 }
 
 .performer-profile-identity {
   @apply flex items-end gap-4;
 }
 
+/* Previously the whole header (avatar + name/category/location) was pulled
+   up over the cover image via a negative margin on .performer-profile-header,
+   with items-end bottom-aligning the avatar and the text block. Since the
+   text block's height is close to the avatar's, that pulled the name text up
+   into the cover image too — on busy/bright cover photos the name rendered
+   faint and looked clipped right at the image's bottom edge.
+   Fix: leave the header (and the name/category/location text) in normal flow
+   below the cover, and only shift the avatar visually upward with a relative
+   `top` offset. `position: relative` moves the avatar's rendered pixels
+   without changing the box other flex items align against, so the name text
+   still renders fully below the cover on the solid page background, while
+   the avatar keeps overlapping the banner the same amount as before. */
 .performer-profile-avatar {
-  @apply h-28 w-28 rounded-2xl border-4 border-ink-950 object-cover;
+  @apply relative -top-14 h-28 w-28 rounded-2xl border-4 border-ink-950 bg-ink-900 object-cover;
 }
 
 .performer-profile-name-row {
