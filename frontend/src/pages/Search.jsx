@@ -64,13 +64,17 @@ export default function Search() {
     )
   }
 
+  // `performers` loads asynchronously (starts as [] until getPerformers()
+  // resolves) — it must be a dependency here too, not just `coords`, or this
+  // permanently memoizes the empty initial array and Search never shows any
+  // results once the real data arrives.
   const withDistance = useMemo(() => {
     if (!coords) return performers
     return performers.map((p) => ({
       ...p,
       distanceKm: haversineDistanceKm(coords.lat, coords.lng, p.lat, p.lng),
     }))
-  }, [coords])
+  }, [coords, performers])
 
   const results = useMemo(() => {
     let list = withDistance.filter((p) => {

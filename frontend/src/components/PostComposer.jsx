@@ -2,16 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Film, X, Loader2, AtSign } from 'lucide-react'
 import { useTimeline } from '../context/TimelineContext'
 import { getPerformers } from '../api/queries'
+import { uploadMedia } from '../api/storage'
 import { getVideoDuration, MAX_VIDEO_SECONDS, MAX_IMAGE_MB, MAX_VIDEO_MB } from '../utils/media'
 import '../css/PostComposer.css'
 
-export default function PostComposer({ performerId }) {
+export default function PostComposer({ performerId, ownerId }) {
   const { addPost } = useTimeline()
   const inputRef = useRef(null)
-  const [pendingFile, setPendingFile] = useState(null) // { type, url, durationSec }
+  // { type, file, previewUrl, durationSec } — previewUrl is a local object
+  // URL just for the composer preview; the real Storage upload (see
+  // handlePost below) doesn't happen until you actually hit "Post".
+  const [pendingFile, setPendingFile] = useState(null)
   const [caption, setCaption] = useState('')
   const [taggedIds, setTaggedIds] = useState([])
   const [processing, setProcessing] = useState(false)
+  const [posting, setPosting] = useState(false)
   const [error, setError] = useState('')
   const [performers, setPerformers] = useState([])
 
@@ -50,13 +55,13 @@ export default function PostComposer({ performerId }) {
             `"${file.name}" is ${Math.round(duration)}s — clips must be under ${MAX_VIDEO_SECONDS}s (shorts only). Trim it and try again.`
           )
         } else {
-          setPendingFile({ type: 'video', url: URL.createObjectURL(file), durationSec: Math.round(duration) })
+          setPendingFile({ type: 'video', file, previewUrl: URL.createObjectURL(file), durationSec: Math.round(duration) })
         }
       } catch {
         setError(`Couldn't read "${file.name}" — try a different file.`)
       }
     } else {
-      setPendingFile({ type: 'image', url: URL.createObjectURL(file) })
+      setPendingFile({ type: 'image', file, previewUrl: URL.createObjectURL(file) })
     }
     setProcessing(false)
     if (inputRef.current) inputRef.current.value = ''
@@ -66,32 +71,44 @@ export default function PostComposer({ performerId }) {
   const removeTag = (id) => setTaggedIds((prev) => prev.filter((t) => t !== id))
 
   const clearComposer = () => {
-    if (pendingFile?.url?.startsWith('blob:')) URL.revokeObjectURL(pendingFile.url)
+    if (pendingFile?.previewUrl) URL.revokeObjectURL(pendingFile.previewUrl)
     setPendingFile(null)
     setCaption('')
     setTaggedIds([])
     setError('')
   }
 
-  const handlePost = () => {
+  // Uploads the file to Storage (see src/api/storage.js) only now, at post
+  // time — not on file select — so a file you preview and then discard never
+  // gets uploaded at all.
+  const handlePost = async () => {
     if (!pendingFile) {
       setError('Add a photo or short clip first.')
       return
     }
-    addPost(performerId, {
-      id: `local-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-      type: pendingFile.type,
-      url: pendingFile.url,
-      durationSec: pendingFile.durationSec,
-      caption: caption.trim(),
-      taggedIds,
-      likes: 0,
-      postedAt: new Date().toISOString(),
-    })
-    setPendingFile(null)
-    setCaption('')
-    setTaggedIds([])
     setError('')
+    setPosting(true)
+    try {
+      const url = await uploadMedia(pendingFile.file, 'posts', ownerId)
+      await addPost(performerId, {
+        id: `local-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        type: pendingFile.type,
+        url,
+        durationSec: pendingFile.durationSec,
+        caption: caption.trim(),
+        taggedIds,
+        likes: 0,
+        postedAt: new Date().toISOString(),
+      })
+      URL.revokeObjectURL(pendingFile.previewUrl)
+      setPendingFile(null)
+      setCaption('')
+      setTaggedIds([])
+    } catch {
+      setError('Could not upload your post. Please try again.')
+    } finally {
+      setPosting(false)
+    }
   }
 
   return (
@@ -117,10 +134,10 @@ export default function PostComposer({ performerId }) {
         <div className="post-composer-form">
           <div className="post-composer-preview-box">
             {pendingFile.type === 'image' ? (
-              <img src={pendingFile.url} alt="" className="post-composer-media" />
+              <img src={pendingFile.previewUrl} alt="" className="post-composer-media" />
             ) : (
               <>
-                <video src={pendingFile.url} muted loop autoPlay playsInline className="post-composer-media" />
+                <video src={pendingFile.previewUrl} muted loop autoPlay playsInline className="post-composer-media" />
                 <span className="post-composer-duration-badge">
                   <Film size={10} /> {pendingFile.durationSec}s
                 </span>
@@ -180,9 +197,10 @@ export default function PostComposer({ performerId }) {
 
           <button
             onClick={handlePost}
+            disabled={posting}
             className="post-composer-submit-btn"
           >
-            Post to timeline
+            {posting ? 'Posting…' : 'Post to timeline'}
           </button>
         </div>
       )}

@@ -9,7 +9,9 @@ import GigBoard from './pages/GigBoard'
 import PerformerProfile from './pages/PerformerProfile'
 import Leaderboard from './pages/Leaderboard'
 import Newsfeed from './pages/Newsfeed'
+import Profile from './pages/Profile'
 import Messages from './pages/Messages'
+import Saved from './pages/Saved'
 import Dashboard from './pages/Dashboard'
 import HowItWorks from './pages/HowItWorks'
 import NotFound from './pages/NotFound'
@@ -35,6 +37,14 @@ export default function App() {
           }
         />
         <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/messages"
           element={
             <ProtectedRoute>
@@ -47,6 +57,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/saved"
+          element={
+            <ProtectedRoute>
+              <Saved />
             </ProtectedRoute>
           }
         />

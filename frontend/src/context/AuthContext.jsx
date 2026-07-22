@@ -226,9 +226,31 @@ export function AuthProvider({ children }) {
     })
   }, [])
 
+  // Backs the Profile page (src/pages/Profile.jsx). Unlike switchRole above,
+  // this awaits the real write first and lets errors propagate — a settings
+  // form should show a real failure instead of optimistically claiming
+  // success, the same lesson from the Gig Board fixes.
+  const updateProfile = useCallback(
+    async ({ name, avatar }) => {
+      if (USE_SUPABASE) {
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({ name, avatar_url: avatar || null })
+          .eq('id', user?.id)
+        if (updateError) throw updateError
+      }
+      setUser((prev) => {
+        const next = { ...prev, name, avatar: avatar || null }
+        if (!USE_SUPABASE) localStorage.setItem('gigvorax_user', JSON.stringify(next))
+        return next
+      })
+    },
+    [user?.id]
+  )
+
   return (
     <AuthContext.Provider
-      value={{ user, loading, initializing, error, login, signup, loginWithProvider, logout, switchRole }}
+      value={{ user, loading, initializing, error, login, signup, loginWithProvider, logout, switchRole, updateProfile }}
     >
       {children}
     </AuthContext.Provider>

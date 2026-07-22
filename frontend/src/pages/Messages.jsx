@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Send } from 'lucide-react'
 import { getMessageThreads, sendMessage as sendMessageQuery } from '../api/queries'
 import { useAuth } from '../context/AuthContext'
@@ -6,6 +7,7 @@ import '../css/Messages.css'
 
 export default function Messages() {
   const { user } = useAuth()
+  const location = useLocation()
   const [threads, setThreads] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeId, setActiveId] = useState(undefined)
@@ -15,14 +17,20 @@ export default function Messages() {
     let cancelled = false
     getMessageThreads().then((data) => {
       if (cancelled) return
-      setThreads(data)
-      setActiveId(data[0]?.threadId)
+      // The "Message" button on a performer's profile (PerformerProfile.jsx)
+      // already found-or-created the right thread and hands it to us via
+      // router state, so we land straight on that conversation instead of
+      // whichever one happens to load first.
+      const incoming = location.state?.thread
+      const list = incoming && !data.some((t) => t.threadId === incoming.threadId) ? [incoming, ...data] : data
+      setThreads(list)
+      setActiveId(incoming?.threadId ?? data[0]?.threadId)
       setLoading(false)
     })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [location.state])
 
   const active = threads.find((t) => t.threadId === activeId)
 

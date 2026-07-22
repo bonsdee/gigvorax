@@ -82,7 +82,15 @@
 }
 
 .performer-profile-message-link {
-  @apply flex items-center gap-2 rounded-lg border border-ink-700 px-4 py-2.5 text-sm font-medium text-ink-100 hover:bg-ink-800;
+  @apply flex items-center gap-2 rounded-lg border border-ink-700 px-4 py-2.5 text-sm font-medium text-ink-100 hover:bg-ink-800 disabled:opacity-60;
+}
+
+.performer-profile-message-spinner {
+  @apply animate-spin;
+}
+
+.performer-profile-message-error {
+  @apply mt-2 w-full text-sm text-accent-400;
 }
 
 .performer-profile-book-btn {

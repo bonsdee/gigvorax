@@ -1,6 +1,5 @@
-// Client-side validation for timeline post uploads. There's no backend
-// storage yet, so files stay as in-memory object URLs for the session — see
-// TimelineContext for the caveat on persistence.
+// Client-side validation for timeline post uploads, applied before a file is
+// ever handed to src/api/storage.js#uploadMedia for the real upload.
 
 export const MAX_VIDEO_SECONDS = 60 // "shorts only" — enforced client-side below
 export const MAX_IMAGE_MB = 10

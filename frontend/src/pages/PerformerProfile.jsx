@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { MapPin, BadgeCheck, MessageCircle, Eye, UserPlus, UserCheck } from 'lucide-react'
-import { getPerformerById, getReviewsForPerformer } from '../api/queries'
+import { useParams, Link, useNavigate } from 'react-router-dom'
+import { MapPin, BadgeCheck, MessageCircle, Eye, UserPlus, UserCheck, Loader2, Bookmark, BookmarkCheck } from 'lucide-react'
+import { getPerformerById, getReviewsForPerformer, getOrCreateThreadWithPerformer } from '../api/queries'
 import { useAuth } from '../context/AuthContext'
 import { useFollow } from '../context/FollowContext'
+import { useSaved } from '../context/SavedContext'
 import RatingStars from '../components/RatingStars'
 import BookingModal from '../components/BookingModal'
 import Timeline from '../components/Timeline'
@@ -12,12 +13,17 @@ import '../css/PerformerProfile.css'
 export default function PerformerProfile() {
   const { id } = useParams()
   const { user } = useAuth()
+  const navigate = useNavigate()
   const { isFollowing, follow, unfollow } = useFollow()
+  const { isSaved, save, unsave } = useSaved()
   const [performer, setPerformer] = useState(null)
   const [reviews, setReviews] = useState([])
   const [loading, setLoading] = useState(true)
   const [showBooking, setShowBooking] = useState(false)
   const [followBusy, setFollowBusy] = useState(false)
+  const [saveBusy, setSaveBusy] = useState(false)
+  const [messaging, setMessaging] = useState(false)
+  const [messageError, setMessageError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -47,6 +53,7 @@ export default function PerformerProfile() {
   }
 
   const following = isFollowing(performer.id)
+  const saved = isSaved(performer.id)
   const isOwnListing = user && performer.profileId && user.id === performer.profileId
 
   const handleToggleFollow = async () => {
@@ -55,6 +62,37 @@ export default function PerformerProfile() {
       await (following ? unfollow(performer.id) : follow(performer.id))
     } finally {
       setFollowBusy(false)
+    }
+  }
+
+  const handleToggleSave = async () => {
+    setSaveBusy(true)
+    try {
+      await (saved ? unsave(performer.id) : save(performer.id))
+    } finally {
+      setSaveBusy(false)
+    }
+  }
+
+  // Finds-or-creates the real conversation with this performer (see
+  // getOrCreateThreadWithPerformer in src/api/queries.js) and hands it to the
+  // Messages page via router state so you land straight on it — replacing
+  // the old plain link to an empty Messages page with no way to start a new
+  // conversation at all.
+  const handleMessage = async () => {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    setMessageError('')
+    setMessaging(true)
+    try {
+      const thread = await getOrCreateThreadWithPerformer(performer, user)
+      navigate('/messages', { state: { thread } })
+    } catch {
+      setMessageError('Could not start a conversation. Please try again.')
+    } finally {
+      setMessaging(false)
     }
   }
 
@@ -89,12 +127,24 @@ export default function PerformerProfile() {
                 {following ? 'Following' : 'Follow'}
               </button>
             )}
-            <Link
-              to="/messages"
+            {!isOwnListing && (
+              <button
+                onClick={handleToggleSave}
+                disabled={saveBusy}
+                className={saved ? 'performer-profile-following-btn' : 'performer-profile-follow-btn'}
+              >
+                {saved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+                {saved ? 'Saved' : 'Save'}
+              </button>
+            )}
+            <button
+              onClick={handleMessage}
+              disabled={messaging}
               className="performer-profile-message-link"
             >
-              <MessageCircle size={16} /> Message
-            </Link>
+              {messaging ? <Loader2 size={16} className="performer-profile-message-spinner" /> : <MessageCircle size={16} />}
+              {messaging ? 'Starting…' : 'Message'}
+            </button>
             <button
               onClick={() => setShowBooking(true)}
               className="performer-profile-book-btn"
@@ -102,6 +152,7 @@ export default function PerformerProfile() {
               Request to book
             </button>
           </div>
+          {messageError && <p className="performer-profile-message-error">{messageError}</p>}
         </div>
 
         <div className="performer-profile-stats">

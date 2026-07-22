@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import { TimelineProvider } from './context/TimelineContext.jsx'
 import { FollowProvider } from './context/FollowContext.jsx'
+import { SavedProvider } from './context/SavedContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -15,7 +16,9 @@ createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <TimelineProvider>
             <FollowProvider>
-              <App />
+              <SavedProvider>
+                <App />
+              </SavedProvider>
             </FollowProvider>
           </TimelineProvider>
         </AuthProvider>

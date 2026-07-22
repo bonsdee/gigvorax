@@ -5,12 +5,13 @@ const TimelineContext = createContext(null)
 
 const LIKED_KEY = 'gigvorax_liked_posts'
 
-// Uploaded photos/clips still live in memory for the session either way
-// (object URLs die on reload, and real persistence needs Supabase Storage —
-// see supabase/README.md) — only the post metadata (caption, tags, likes)
-// round-trips through src/api/queries.js now. Which posts *you've* liked is
-// small, purely-local, and doesn't need a real backend, so it stays in
-// localStorage exactly as before.
+// Post media (post.url) is a real Supabase Storage URL once uploaded (see
+// src/api/storage.js#uploadMedia, called from PostComposer.jsx before a post
+// is ever added here) — it persists across reloads and is visible to anyone,
+// not just this browser session. Mock mode still falls back to a short-lived
+// local object URL, which is fine since mock/demo data resets on every
+// reload regardless. Which posts *you've* liked is small, purely-local, and
+// doesn't need a real backend, so it stays in localStorage exactly as before.
 function loadLikedIds() {
   try {
     const saved = localStorage.getItem(LIKED_KEY)

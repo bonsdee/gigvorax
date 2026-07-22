@@ -165,6 +165,34 @@ create policy "signed in users can unfollow a performer" on follows
   for delete using (auth.uid() = follower_id);
 
 -- ---------------------------------------------------------------------------
+-- saved_performers: powers the "Saved performers" bookmark (Dashboard stat +
+-- /saved page). Same shape as `follows` above, but a private bookmark list
+-- rather than something that drives a public feed — unlike follows, select
+-- is scoped to the owner only, since there's no reason anyone else should
+-- see what you've bookmarked.
+-- ---------------------------------------------------------------------------
+create table if not exists saved_performers (
+  user_id uuid not null references profiles (id) on delete cascade,
+  performer_id text not null references performers (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, performer_id)
+);
+
+alter table saved_performers enable row level security;
+
+drop policy if exists "users can view their own saved performers" on saved_performers;
+create policy "users can view their own saved performers" on saved_performers
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "users can save a performer" on saved_performers;
+create policy "users can save a performer" on saved_performers
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "users can unsave a performer" on saved_performers;
+create policy "users can unsave a performer" on saved_performers
+  for delete using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
 -- reviews
 -- ---------------------------------------------------------------------------
 create table if not exists reviews (
@@ -364,4 +392,41 @@ create policy "participants can send a message" on thread_messages
       select 1 from message_threads mt
       where mt.id = thread_id and mt.participant_a is null and mt.participant_b is null
     )
+  );
+
+-- ---------------------------------------------------------------------------
+-- Storage: the "media" bucket backs every image/video upload in the app —
+-- performer avatar/cover, account avatar, and timeline posts (see
+-- frontend/src/api/storage.js#uploadMedia). Public so an uploaded file's URL
+-- just works in an <img>/<video> tag with no auth needed to view it; write
+-- access is still locked down below so a signed-in user can only write
+-- inside their own `${auth.uid()}/...` folder.
+-- ---------------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 62914560, array['image/*', 'video/*'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "media is publicly readable" on storage.objects;
+create policy "media is publicly readable" on storage.objects
+  for select using (bucket_id = 'media');
+
+drop policy if exists "users can upload into their own media folder" on storage.objects;
+create policy "users can upload into their own media folder" on storage.objects
+  for insert with check (
+    bucket_id = 'media' and auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+drop policy if exists "users can update their own media" on storage.objects;
+create policy "users can update their own media" on storage.objects
+  for update using (
+    bucket_id = 'media' and auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+drop policy if exists "users can delete their own media" on storage.objects;
+create policy "users can delete their own media" on storage.objects
+  for delete using (
+    bucket_id = 'media' and auth.uid()::text = (storage.foldername(name))[1]
   );

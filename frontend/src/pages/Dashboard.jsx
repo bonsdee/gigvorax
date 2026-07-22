@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useState } from 'react'
-import { CalendarCheck, Star, Wallet, Eye, MessageCircle, Users } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { CalendarCheck, Star, Wallet, Eye, MessageCircle, Bookmark, Pencil } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { getBookings, getPerformers, getMyPerformerProfile, createPerformerProfile, updateBookingStatus } from '../api/queries'
+import { useSaved } from '../context/SavedContext'
+import {
+  getBookings,
+  getPerformers,
+  getMyPerformerProfile,
+  createPerformerProfile,
+  updatePerformerProfile,
+  updateBookingStatus,
+  getMessageThreads,
+} from '../api/queries'
 import { USE_SUPABASE } from '../api/supabaseClient'
 import StatCard from '../components/StatCard'
 import PostComposer from '../components/PostComposer'
 import Timeline from '../components/Timeline'
 import PerformerOnboardingForm from '../components/PerformerOnboardingForm'
+import EditPerformerProfileModal from '../components/EditPerformerProfileModal'
 import '../css/Dashboard.css'
 
 const statusStyles = {
@@ -18,20 +29,33 @@ const statusStyles = {
 
 export default function Dashboard() {
   const { user, switchRole } = useAuth()
+  const { savedIds } = useSaved()
   const isPerformer = user?.role === 'performer'
   const [bookings, setBookings] = useState([])
   const [myProfile, setMyProfile] = useState(null)
+  const [threadCount, setThreadCount] = useState(0)
   const [loading, setLoading] = useState(true)
+  const [showEditProfile, setShowEditProfile] = useState(false)
 
   const load = useCallback(async () => {
     if (USE_SUPABASE) {
-      const [bookingsResult, mine] = await Promise.all([getBookings(), getMyPerformerProfile(user?.id)])
+      const [bookingsResult, mine, threads] = await Promise.all([
+        getBookings(),
+        getMyPerformerProfile(user?.id),
+        getMessageThreads(),
+      ])
       setBookings(bookingsResult)
       setMyProfile(mine) // null until this user creates their own listing — see below
+      setThreadCount(threads.length)
     } else {
-      const [bookingsResult, performersResult] = await Promise.all([getBookings(), getPerformers()])
+      const [bookingsResult, performersResult, threads] = await Promise.all([
+        getBookings(),
+        getPerformers(),
+        getMessageThreads(),
+      ])
       setBookings(bookingsResult)
       setMyProfile(performersResult[0]) // stand-in for "my performer profile" in the demo
+      setThreadCount(threads.length)
     }
     setLoading(false)
   }, [user?.id])
@@ -50,6 +74,19 @@ export default function Dashboard() {
   const handleCreateProfile = async (form) => {
     const created = await createPerformerProfile(form, user)
     setMyProfile(created)
+  }
+
+  // Same real-vs-demo branching as everywhere else — a real edit persists to
+  // the performers table; without that, it's a local-only preview so the
+  // form is still fully usable in mock mode.
+  const handleUpdateProfile = async (form) => {
+    if (USE_SUPABASE && user) {
+      const updated = await updatePerformerProfile(myProfile.id, form)
+      setMyProfile(updated)
+    } else {
+      await new Promise((r) => setTimeout(r, 450))
+      setMyProfile((prev) => ({ ...prev, ...form }))
+    }
   }
 
   const handleDecision = async (bookingId, status) => {
@@ -103,6 +140,13 @@ export default function Dashboard() {
       {isPerformer ? (
         myProfile ? (
           <>
+            <div className="dashboard-listing-row">
+              <p className="dashboard-listing-name">{myProfile.name} · {myProfile.category}</p>
+              <button onClick={() => setShowEditProfile(true)} className="dashboard-edit-listing-btn">
+                <Pencil size={14} /> Edit listing
+              </button>
+            </div>
+
             <div className="dashboard-stat-grid">
               <StatCard icon={CalendarCheck} label="Upcoming gigs" value={performerBookings.filter((b) => b.status !== 'completed').length} />
               <StatCard icon={Star} label="Average rating" value={myProfile.rating} accent="gold" />
@@ -111,7 +155,7 @@ export default function Dashboard() {
             </div>
 
             <div className="dashboard-section">
-              <PostComposer performerId={myProfile.id} />
+              <PostComposer performerId={myProfile.id} ownerId={user?.id} />
             </div>
 
             <div className="dashboard-section">
@@ -156,8 +200,12 @@ export default function Dashboard() {
         <>
           <div className="dashboard-stat-grid-client">
             <StatCard icon={CalendarCheck} label="Active bookings" value={bookings.filter((b) => b.status !== 'completed').length} />
-            <StatCard icon={MessageCircle} label="Conversations" value={2} accent="accent" />
-            <StatCard icon={Users} label="Saved performers" value={4} accent="gold" />
+            <Link to="/messages" className="dashboard-stat-link">
+              <StatCard icon={MessageCircle} label="Conversations" value={threadCount} accent="accent" />
+            </Link>
+            <Link to="/saved" className="dashboard-stat-link">
+              <StatCard icon={Bookmark} label="Saved performers" value={savedIds.length} accent="gold" />
+            </Link>
           </div>
 
           <div className="dashboard-panel">
@@ -180,6 +228,15 @@ export default function Dashboard() {
             </div>
           </div>
         </>
+      )}
+
+      {showEditProfile && myProfile && (
+        <EditPerformerProfileModal
+          performer={myProfile}
+          onClose={() => setShowEditProfile(false)}
+          onSave={handleUpdateProfile}
+          ownerId={user?.id}
+        />
       )}
     </div>
   )

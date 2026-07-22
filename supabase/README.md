@@ -60,19 +60,24 @@ falls back to mock data again with no code changes needed.
 
 ## What's still mock/local-only
 
-This integration covers **auth + database**. Two things intentionally still
-work the way they did before, and would need a follow-up feature to go fully
-live:
+This integration covers **auth + database + file storage**. One thing
+intentionally still works the way it did before, and would need a follow-up
+feature to go fully live:
 
-- **Uploaded photos/clips** (via the "Share an update" composer) still use
-  local `URL.createObjectURL()` object URLs — they render fine in your
-  session but aren't uploaded anywhere, so they won't persist across a reload
-  or be visible to other people. Wiring this to **Supabase Storage** is a
-  natural next step.
 - **Messages** are read/written from the database, but don't update live —
   you need to reload the page to see a new reply. Wiring this to **Supabase
   Realtime** (`supabase.channel(...).on('postgres_changes', ...)`) would make
   it live.
+
+Uploaded photos/clips (performer avatar/cover, account avatar, and timeline
+posts via the "Share an update" composer) go through **Supabase Storage** —
+see the `media` bucket + its RLS policies at the bottom of `schema.sql`, and
+`frontend/src/api/storage.js`. Each upload lands under
+`media/<your-user-id>/<folder>/...` and the resulting public URL is what gets
+saved to the database, so it persists across reloads and is visible to
+everyone — not just local object URLs anymore. In mock mode (no Supabase
+project configured) uploads still fall back to a local object URL, which is
+fine since mock/demo data resets on every reload regardless.
 
 ## Your own performer profile
 

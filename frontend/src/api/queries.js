@@ -192,6 +192,32 @@ export async function createPerformerProfile(form, user) {
   return mapPerformer(data)
 }
 
+// form: same shape as createPerformerProfile above. Backs
+// EditPerformerProfileModal.jsx — lets a performer edit the listing they
+// already created instead of it being permanent after onboarding. RLS
+// (see "owners can update their own performer listing" in schema.sql)
+// already scopes this to auth.uid() = profile_id.
+export async function updatePerformerProfile(performerId, form) {
+  if (!USE_SUPABASE) return null
+  const { data, error } = await supabase
+    .from('performers')
+    .update({
+      name: form.name,
+      category: form.category,
+      location: form.location,
+      price_from: form.priceFrom,
+      bio: form.bio,
+      tags: form.tags,
+      avatar: form.avatar,
+      cover: form.cover,
+    })
+    .eq('id', performerId)
+    .select()
+    .single()
+  assertNoError(error)
+  return mapPerformer(data)
+}
+
 // ---------------------------------------------------------------------------
 // Gig Board
 // ---------------------------------------------------------------------------
@@ -328,8 +354,9 @@ export async function getTimelinePosts(performerId) {
 }
 
 // post: { id, type, url, durationSec, caption, taggedIds, likes, postedAt }
-// Media (post.url) stays a local object URL either way — see the Storage
-// note in supabase/README.md — only the metadata is persisted here.
+// url is already a real Supabase Storage public URL by this point (uploaded
+// by PostComposer.jsx via src/api/storage.js#uploadMedia before this runs) —
+// this just persists the metadata row alongside it.
 export async function addTimelinePost(performerId, post) {
   if (!USE_SUPABASE) return post
   const { data, error } = await supabase
@@ -383,6 +410,33 @@ export async function unfollowPerformer(userId, performerId) {
 }
 
 // ---------------------------------------------------------------------------
+// Saved performers — powers the "Saved performers" bookmark (Dashboard stat +
+// /saved page). Mock mode has no server-side saved list (see
+// SavedContext.jsx, which keeps its own list in localStorage instead), so
+// every function here is a no-op unless USE_SUPABASE is true — same
+// convention as the follows functions above.
+// ---------------------------------------------------------------------------
+export async function getSavedPerformerIds(userId) {
+  if (!USE_SUPABASE || !userId) return []
+  const { data, error } = await supabase.from('saved_performers').select('performer_id').eq('user_id', userId)
+  assertNoError(error)
+  return data.map((row) => row.performer_id)
+}
+
+export async function savePerformer(userId, performerId) {
+  if (!USE_SUPABASE || !userId) return
+  const { error } = await supabase.from('saved_performers').insert({ user_id: userId, performer_id: performerId })
+  // Ignore "already saved" conflicts (primary key) instead of surfacing an error.
+  if (error && error.code !== '23505') throw error
+}
+
+export async function unsavePerformer(userId, performerId) {
+  if (!USE_SUPABASE || !userId) return
+  const { error } = await supabase.from('saved_performers').delete().eq('user_id', userId).eq('performer_id', performerId)
+  assertNoError(error)
+}
+
+// ---------------------------------------------------------------------------
 // Messages
 // ---------------------------------------------------------------------------
 export async function getMessageThreads() {
@@ -398,6 +452,64 @@ export async function getMessageThreads() {
     .order('sent_at', { ascending: true })
   assertNoError(messagesError)
   return threads.map((t) => mapThread(t, allMessages.filter((m) => m.thread_id === t.id)))
+}
+
+// Backs the "Message" button on a performer's profile (PerformerProfile.jsx)
+// — finds the existing conversation between you and this performer's owner
+// if one exists, or starts a fresh one, so clicking it actually lands you on
+// a real conversation instead of dropping you on an empty Messages page.
+// Demo/unclaimed performers (performer.profileId is null) still get a usable
+// thread — participant_b just stays null, same "browsable demo content"
+// convention as bookings/other threads (see schema.sql) — matched back up by
+// with_name since there's no owner id to key off of.
+export async function getOrCreateThreadWithPerformer(performer, user) {
+  if (!USE_SUPABASE) {
+    return {
+      threadId: `local-${performer.id}`,
+      withName: performer.name,
+      withAvatar: performer.avatar,
+      lastMessage: '',
+      lastAt: new Date().toISOString(),
+      unread: 0,
+      history: [],
+    }
+  }
+
+  const otherId = performer.profileId
+  const base = supabase.from('message_threads').select('*')
+  const { data: candidates, error: findError } = otherId
+    ? await base.or(
+        `and(participant_a.eq.${user.id},participant_b.eq.${otherId}),and(participant_a.eq.${otherId},participant_b.eq.${user.id})`
+      )
+    : await base.eq('participant_a', user.id).is('participant_b', null)
+  assertNoError(findError)
+
+  const existing = otherId ? candidates[0] : candidates.find((t) => t.with_name === performer.name)
+
+  if (existing) {
+    const { data: messages, error: messagesError } = await supabase
+      .from('thread_messages')
+      .select('*')
+      .eq('thread_id', existing.id)
+      .order('sent_at', { ascending: true })
+    assertNoError(messagesError)
+    return mapThread(existing, messages)
+  }
+
+  const id = `t-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  const { data: created, error: createError } = await supabase
+    .from('message_threads')
+    .insert({
+      id,
+      participant_a: user.id,
+      participant_b: otherId ?? null,
+      with_name: performer.name,
+      with_avatar: performer.avatar,
+    })
+    .select()
+    .single()
+  assertNoError(createError)
+  return mapThread(created, [])
 }
 
 export async function sendMessage(threadId, body, user) {

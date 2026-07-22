@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
-import { Menu, X, Search, MessageCircle, LayoutDashboard, Rss, LogOut, Sun, Moon } from 'lucide-react'
+import { Menu, X, Search, MessageCircle, LayoutDashboard, Rss, Bookmark, LogOut, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette'
@@ -58,8 +58,17 @@ export default function Navbar() {
               <Link to="/dashboard" className="navbar-icon-btn">
                 <LayoutDashboard size={20} />
               </Link>
+              <Link to="/saved" className="navbar-icon-btn" title="Saved performers">
+                <Bookmark size={20} />
+              </Link>
               <div className="navbar-divider" />
-              <img src={user.avatar} alt={user.name} className="navbar-avatar" />
+              <Link to="/profile" title="Your profile">
+                {user.avatar ? (
+                  <img src={user.avatar} alt={user.name} className="navbar-avatar" />
+                ) : (
+                  <span className="navbar-avatar-placeholder">{user.name?.charAt(0)?.toUpperCase() ?? '?'}</span>
+                )}
+              </Link>
               <button
                 onClick={() => { logout(); navigate('/') }}
                 className="navbar-icon-btn"
@@ -106,6 +115,8 @@ export default function Navbar() {
                 <Link to="/newsfeed" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Newsfeed</Link>
                 <Link to="/dashboard" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Dashboard</Link>
                 <Link to="/messages" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Messages</Link>
+                <Link to="/saved" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Saved performers</Link>
+                <Link to="/profile" onClick={() => setOpen(false)} className="navbar-mobile-menu-link">Your profile</Link>
                 <button onClick={() => { logout(); setOpen(false); navigate('/') }} className="navbar-mobile-logout">
                   Log out
                 </button>
