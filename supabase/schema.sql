@@ -204,15 +204,66 @@ create table if not exists reviews (
   date date not null default current_date
 );
 
+-- Added after the initial release, so this is an ALTER (not part of the
+-- CREATE TABLE above) to stay safe to re-run against a project that already
+-- has a reviews table from before this column existed. Nullable + "on delete
+-- set null" so old demo/seed reviews (no real signed-up author) keep working
+-- exactly like the unclaimed gig_postings/bookings rows elsewhere in this
+-- schema — client_name stays as their display fallback. A later pass can
+-- prefer a live-joined profiles(name) the same way mapGigPosting/mapBooking
+-- already do (tracked separately, not done here).
+alter table reviews add column if not exists client_id uuid references profiles (id) on delete set null;
+
+-- One review per signed-in client per performer. NULLs (unclaimed seed
+-- reviews) are never considered equal to each other by Postgres, so this
+-- doesn't block multiple seed rows with no client_id. Postgres has no
+-- "ADD CONSTRAINT IF NOT EXISTS", hence the existence check.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'reviews_performer_id_client_id_key') then
+    alter table reviews add constraint reviews_performer_id_client_id_key unique (performer_id, client_id);
+  end if;
+end $$;
+
 alter table reviews enable row level security;
 
 drop policy if exists "reviews are viewable by everyone" on reviews;
 create policy "reviews are viewable by everyone" on reviews
   for select using (true);
 
+-- Was just `auth.role() = 'authenticated'`, which let a signed-in user insert
+-- a review row under *anyone else's* client_name/client_id. Tightened to
+-- match the same auth.uid() = <owner column> pattern used by every other
+-- insert policy in this file (gig_postings, bookings, saved_performers, ...).
 drop policy if exists "signed in users can leave a review" on reviews;
 create policy "signed in users can leave a review" on reviews
-  for insert with check (auth.role() = 'authenticated');
+  for insert with check (auth.uid() = client_id);
+
+-- Keeps performers.rating / performers.review_count (shown everywhere —
+-- profile header, PerformerCard, Search sort, Leaderboard) in sync with the
+-- reviews actually on file, the same way increment_gig_applicant_count keeps
+-- gig_postings.applicant_count in sync. Without this, "leaving a review"
+-- would be exactly the kind of fake/decorative-stat bug already fixed for
+-- Saved performers and Conversations — a review that's stored but never
+-- moves the number anyone actually sees.
+create or replace function refresh_performer_rating()
+returns trigger as $$
+begin
+  update performers
+  -- performers.rating is numeric(2,1) — round to the same 1 decimal place
+  -- it's actually stored at, rather than relying on Postgres's implicit
+  -- (but easy to overlook) rounding on assignment to do it for us.
+  set rating = coalesce((select round(avg(rating), 1) from reviews where performer_id = new.performer_id), 0),
+      review_count = (select count(*) from reviews where performer_id = new.performer_id)
+  where id = new.performer_id;
+  return new;
+end;
+$$ language plpgsql security definer set search_path = public;
+
+drop trigger if exists reviews_after_insert on reviews;
+create trigger reviews_after_insert
+  after insert on reviews
+  for each row execute function refresh_performer_rating();
 
 -- ---------------------------------------------------------------------------
 -- gig_postings: the Gig Board feature.

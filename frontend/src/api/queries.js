@@ -40,6 +40,9 @@ function mapReview(row) {
   return {
     id: row.id,
     performerId: row.performer_id,
+    // clientId isn't shown anywhere — it's here so the profile page can tell
+    // "have I already reviewed this performer" apart without a second query.
+    clientId: row.client_id ?? null,
     clientName: row.client_name,
     rating: row.rating,
     text: row.text,
@@ -159,6 +162,34 @@ export async function getReviewsForPerformer(performerId) {
     .order('date', { ascending: false })
   assertNoError(error)
   return data.map(mapReview)
+}
+
+// Backs the "Write a review" form on PerformerProfile.jsx. RLS (see
+// schema.sql) requires auth.uid() = client_id, and a unique (performer_id,
+// client_id) constraint means a second insert from the same client for the
+// same performer fails — the page checks reviews.some(r => r.clientId ===
+// user.id) beforehand so that shows up as a disabled/hidden form, not a
+// surprise error. A database trigger (refresh_performer_rating) recomputes
+// performers.rating/review_count right after this insert, so the .select()
+// below isn't what updates those — PerformerProfile.jsx also nudges its own
+// local copy so the number on screen moves immediately instead of waiting
+// for a reload.
+export async function createReview(performerId, { rating, text }, user) {
+  if (!USE_SUPABASE) return null
+  const { data, error } = await supabase
+    .from('reviews')
+    .insert({
+      id: `r-${crypto.randomUUID()}`,
+      performer_id: performerId,
+      client_id: user.id,
+      client_name: user.name,
+      rating,
+      text,
+    })
+    .select()
+    .single()
+  assertNoError(error)
+  return mapReview(data)
 }
 
 export async function getLeaderboard() {

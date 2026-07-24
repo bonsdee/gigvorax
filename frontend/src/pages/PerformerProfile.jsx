@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { MapPin, BadgeCheck, MessageCircle, Eye, UserPlus, UserCheck, Loader2, Bookmark, BookmarkCheck } from 'lucide-react'
-import { getPerformerById, getReviewsForPerformer, getOrCreateThreadWithPerformer } from '../api/queries'
+import { MapPin, BadgeCheck, MessageCircle, Eye, UserPlus, UserCheck, Loader2, Bookmark, BookmarkCheck, Star } from 'lucide-react'
+import { getPerformerById, getReviewsForPerformer, getOrCreateThreadWithPerformer, createReview } from '../api/queries'
+import { USE_SUPABASE } from '../api/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { useFollow } from '../context/FollowContext'
 import { useSaved } from '../context/SavedContext'
@@ -24,6 +25,11 @@ export default function PerformerProfile() {
   const [saveBusy, setSaveBusy] = useState(false)
   const [messaging, setMessaging] = useState(false)
   const [messageError, setMessageError] = useState('')
+  const [showReviewForm, setShowReviewForm] = useState(false)
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewText, setReviewText] = useState('')
+  const [submittingReview, setSubmittingReview] = useState(false)
+  const [reviewError, setReviewError] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -55,6 +61,10 @@ export default function PerformerProfile() {
   const following = isFollowing(performer.id)
   const saved = isSaved(performer.id)
   const isOwnListing = user && performer.profileId && user.id === performer.profileId
+  // Mirrors the unique (performer_id, client_id) constraint in schema.sql —
+  // checked client-side so the form just disappears instead of the user
+  // hitting a surprise duplicate-review error on submit.
+  const alreadyReviewed = user && reviews.some((r) => r.clientId === user.id)
 
   const handleToggleFollow = async () => {
     setFollowBusy(true)
@@ -93,6 +103,56 @@ export default function PerformerProfile() {
       setMessageError('Could not start a conversation. Please try again.')
     } finally {
       setMessaging(false)
+    }
+  }
+
+  const handleOpenReviewForm = () => {
+    if (!user) {
+      navigate('/login')
+      return
+    }
+    setReviewError('')
+    setShowReviewForm(true)
+  }
+
+  // Same real-vs-demo branching used throughout this app (see handleCreate in
+  // GigBoard.jsx): live mode inserts a real row (a database trigger then
+  // recomputes performers.rating/review_count — see schema.sql), mock mode
+  // fakes the same shape locally. Either way this page also nudges its own
+  // `performer` state so the star rating visibly moves without a reload.
+  const handleSubmitReview = async (e) => {
+    e.preventDefault()
+    setReviewError('')
+    setSubmittingReview(true)
+    try {
+      let created
+      if (USE_SUPABASE && user) {
+        created = await createReview(performer.id, { rating: reviewRating, text: reviewText }, user)
+      } else {
+        await new Promise((r) => setTimeout(r, 400)) // simulate request
+        created = {
+          id: `r-local-${Date.now()}`,
+          performerId: performer.id,
+          clientId: user.id,
+          clientName: user.name,
+          rating: reviewRating,
+          text: reviewText,
+          date: new Date().toISOString().slice(0, 10),
+        }
+      }
+      setReviews((prev) => [created, ...prev])
+      setPerformer((prev) => {
+        const nextCount = (prev.reviewCount ?? 0) + 1
+        const nextRating = ((prev.rating ?? 0) * (prev.reviewCount ?? 0) + reviewRating) / nextCount
+        return { ...prev, rating: nextRating, reviewCount: nextCount }
+      })
+      setShowReviewForm(false)
+      setReviewText('')
+      setReviewRating(5)
+    } catch {
+      setReviewError('Could not submit your review. Please try again.')
+    } finally {
+      setSubmittingReview(false)
     }
   }
 
@@ -174,7 +234,61 @@ export default function PerformerProfile() {
 
             <Timeline performer={performer} />
 
-            <h2 className="performer-profile-reviews-heading">Reviews ({reviews.length})</h2>
+            <div className="performer-profile-reviews-header">
+              <h2 className="performer-profile-reviews-heading">Reviews ({reviews.length})</h2>
+              {!isOwnListing && !alreadyReviewed && !showReviewForm && (
+                <button onClick={handleOpenReviewForm} className="performer-profile-write-review-btn">
+                  <Star size={14} /> Write a review
+                </button>
+              )}
+            </div>
+
+            {showReviewForm && (
+              <form onSubmit={handleSubmitReview} className="performer-profile-review-form">
+                <div className="performer-profile-review-form-stars">
+                  {Array.from({ length: 5 }).map((_, i) => {
+                    const value = i + 1
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setReviewRating(value)}
+                        aria-label={`Rate ${value} out of 5`}
+                        className="performer-profile-review-form-star-btn"
+                      >
+                        <Star
+                          size={22}
+                          className={value <= reviewRating ? 'performer-profile-review-form-star-filled' : 'performer-profile-review-form-star-empty'}
+                        />
+                      </button>
+                    )
+                  })}
+                </div>
+                <textarea
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                  placeholder={`Share how things went with ${performer.name}...`}
+                  rows={3}
+                  required
+                  className="performer-profile-review-form-textarea"
+                />
+                {reviewError && <p className="performer-profile-review-form-error">{reviewError}</p>}
+                <div className="performer-profile-review-form-actions">
+                  <button type="submit" disabled={submittingReview} className="performer-profile-review-form-submit-btn">
+                    {submittingReview ? 'Posting…' : 'Post review'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowReviewForm(false)}
+                    disabled={submittingReview}
+                    className="performer-profile-review-form-cancel-btn"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
             <div className="performer-profile-reviews-list">
               {reviews.length === 0 && <p className="performer-profile-no-reviews">No reviews yet.</p>}
               {reviews.map((r) => (
